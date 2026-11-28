@@ -135,7 +135,8 @@ export const STYLE = `
   border: 1.5px solid var(--deictic-accent);
   box-shadow: 0 0 0 4px rgb(18 179 88 / 0.14), 0 0 32px rgb(18 179 88 / 0.5), inset 0 0 24px rgb(18 179 88 / 0.1);
 }
-/* The element's own edge, a glow on its box: which element it is, where the ring could be around its parent as well. */
+/* The element's own edge, a glow on its box, for one that can't have a shadow of its own (shade.ts). */
+.edge[hidden] { display: none; }
 .edge {
   position: absolute;
   box-sizing: border-box;

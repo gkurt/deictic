@@ -180,8 +180,14 @@ test.skipIf(browser === undefined)(
     await page.keyboard.down('Alt');
     await page.mouse.move(x, y);
     expect(await lit()).toBe('src/App.tsx:12:7');
+    // What's lit has a shadow of its own, which is no attribute of it; the one lit before has it no more.
+    const shadowOf = (selector: string) => page.evaluate((s) => getComputedStyle(document.querySelector(s)!).filter, selector);
+    expect(await shadowOf('button')).toContain('drop-shadow');
+    expect(await page.evaluate(() => document.querySelector('button')!.getAttribute('style'))).not.toContain('filter');
     await page.mouse.wheel(0, -100);
     expect(await lit()).toBe('src/App.tsx:3:5');
+    expect(await shadowOf('button')).toBe('none');
+    expect(await shadowOf('main')).toContain('drop-shadow');
     await page.mouse.wheel(0, -100);
     expect(await lit()).toBe('src/Under.tsx:2:3');
     // The last: there's nothing further back.

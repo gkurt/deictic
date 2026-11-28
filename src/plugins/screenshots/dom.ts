@@ -3,6 +3,8 @@
  * (imported on the first shot), so it needs no server, but text may lay out a little differently than
  * the page's. Masking changes only the copy that's drawn, never the page.
  */
+import { unshaded } from '#src/client/shade.ts';
+
 import { boxOf, mask, notOurs, screenshotsClient } from './client.ts';
 
 /** Draws an SVG over the whole canvas, which is the area it was made for at the canvas's scale. */
@@ -29,12 +31,13 @@ export default screenshotsClient(async (element, { area, masking, overlay }) => 
     );
   if (area === 'element') {
     const { x, y, width, height } = element.getBoundingClientRect();
-    const shot = await drawOver(await domToCanvas(element, options), overlay({ x, y, width, height }));
+    const shot = await drawOver(await unshaded(() => domToCanvas(element, options)), overlay({ x, y, width, height }));
     return { body: await toPng(shot), type: 'image/png', box };
   }
 
   // The whole document, then the part the viewport shows: the document's box is where it scrolled to.
-  const page = await domToCanvas(document.documentElement, options);
+  // Drawn from the page's computed styles, which have the lit element's shadow: without it, as nothing of deictic's is in a shot.
+  const page = await unshaded(() => domToCanvas(document.documentElement, options));
   const { clientWidth: width, clientHeight: height } = document.documentElement;
   const at = document.documentElement.getBoundingClientRect();
   const canvas = document.createElement('canvas');

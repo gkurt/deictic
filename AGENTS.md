@@ -206,9 +206,13 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   the pointer while a shortcut's keys are held; not `glide` where the page scrolled), `hide`, and `hold(element, panel, at?)`
   (the popup's element, for as long as it's open, or with `at` a circle of `SPOT` around that point of it: `spotOf`). It dims the page around the element with one shadow (`.veil`, under
   annotations' marks), and draws a ring, guides from its edges across the window and a caption (`.aim`); what's under
-  the pointer inside the element, where it differs, is dashed (`.inner`). The element's own box has an edge (`.edge`,
-  `edgeOn`: a glow on its box with its own corners, in the overlay, never a style of the element's; fainter while held,
-  so a ring tried on it shows), as the ring, `CLEAR` off, could be its parent's as well. The light glides from one element to the
+  the pointer inside the element, where it differs, is dashed (`.inner`). The element itself has a drop shadow
+  (`shade(el)`, in `shade.ts`: `filter: drop-shadow(…)` after its own filter, so it follows what the element draws, as an
+  animation on it, the Web Animations API, never a style or an attribute, so no observer, snapshot, shot or HTML has it;
+  counted per element, read again when its `class` or `style` changes, and `unshaded(task)` runs `dom()`'s drawing
+  without it), as the ring, `CLEAR` off, could be its parent's as well. One a filter would move the children of
+  (`shadeable`: a fixed descendant, an absolute one whose `offsetParent` is outside it, or more than `LOOKED` inside) has
+  an edge on its box instead (`.edge`, `edgeOn`). The light glides from one element to the
   next, by CSS transitions that only `.glide` turns on. Held, the ring and the line to the popup are SVG strokes (`.lit`,
   followed each frame; `CLEAR` pixels off the element, so a border tried on it shows apart from the ring; the line is
   drawn out with a light along it, CSS, once), with wide faint strokes

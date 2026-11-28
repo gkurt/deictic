@@ -101,8 +101,11 @@ tab: while its keys are held, the element's caption names that tab.
 While the keys are held the page dims around the element pointed at, which stays lit, with guides from its edges
 across the window. Its caption says what it is: with React in development, the component whose JSX has it, `<Plan>
 <li>`, or the component alone, `<Badge>`, for the only element one writes; otherwise its tag. The popup opens beside it, tied to it by a line, and the page gets its light back once the
-pointer has been out on it a moment. Nothing of it takes the pointer from the page. The element's own box has a glowing
-edge too, so it's plain which element it is where the light around it could as well be its parent's.
+pointer has been out on it a moment. Nothing of it takes the pointer from the page. The element itself has a green
+drop shadow too, which follows what it draws (its corners, a picture's shape, the text of one with no background), so
+it's plain which element it is where the light around it could as well be its parent's. It's an animation on the
+element, not a style or an attribute, and is in no screenshot or recording; an element whose children a filter would
+move (fixed ones, or absolute ones placed in something outside it) has an edge drawn on its box instead.
 
 Turn the wheel while the keys are held to step through the elements at the pointer: up towards the back (what's
 behind the frontmost one, and the elements around each), down towards the front again. The caption says where it is

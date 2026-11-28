@@ -11,6 +11,7 @@ import type { Point, Tag, Target } from '#src/index.ts';
 
 import { named } from './component.ts';
 import { div, nameOf, place, reduced } from './dom.ts';
+import { shade } from './shade.ts';
 
 /** What's pointed at while a shortcut's keys are held. */
 export interface Pointed {
@@ -47,9 +48,9 @@ export interface Lighting {
 export const CLEAR = 8;
 
 /**
- * Puts an edge on an element's own box, with its own corners: the ring is `CLEAR` off, around a child that fills its
- * parent as around the parent, so it's the edge that says which of them it is. Drawn here, never as a style of the
- * element's: a filter there would make it what its fixed descendants are placed in, and be in its shots.
+ * Puts an edge on an element's own box, with its own corners, for one that can't have a shadow of its own (`shade`,
+ * which follows what it draws): the ring is `CLEAR` off, around a child that fills its parent as around the parent,
+ * so it's the shadow, or this, that says which of them it is.
  */
 function edgeOn(edge: HTMLElement, el: Element, box: DOMRect): void {
   place(edge, box);
@@ -132,6 +133,16 @@ export function spotlight(root: ShadowRoot): Lighting {
 
   let pointing = false;
   let held = false;
+  // The element pointed at, and what takes its shadow away, where it has one: its box has the edge otherwise.
+  let shadowed: { el: Element; end: (() => void) | undefined } | undefined;
+  const shadow = (el: Element | undefined) => {
+    if (shadowed?.el === el) return;
+    // Not at once: a press hides what's pointed at and holds the same element in one go, whose shadow then stays.
+    const { end } = shadowed ?? {};
+    queueMicrotask(() => end?.());
+    shadowed = el === undefined ? undefined : { el, end: shade(el) };
+    edge.hidden = shadowed?.end !== undefined;
+  };
   let said = '';
   // Not at once: a press that opens the popup hides what's pointed at and holds the same element in one go, and
   // the popup moving to another element lets one go and holds the next. The light stays on through both, and glides.
@@ -156,7 +167,8 @@ export function spotlight(root: ShadowRoot): Lighting {
       aim.classList.toggle('glide', glide && aim.classList.contains('shown'));
       place(ring, r);
       ring.style.borderRadius = `${radius}px`;
-      edgeOn(edge, el, box);
+      shadow(el);
+      if (shadowed?.end === undefined) edgeOn(edge, el, box);
       guides.left.style.translate = `${r.left}px`;
       guides.right.style.translate = `${r.right - 1}px`;
       guides.top.style.translate = `0 ${r.top}px`;
@@ -209,6 +221,7 @@ export function spotlight(root: ShadowRoot): Lighting {
       pointing = false;
       aim.classList.remove('shown');
       inner.classList.remove('shown');
+      shadow(undefined);
       dark();
     },
     hold(element, panel, at) {
@@ -219,8 +232,9 @@ export function spotlight(root: ShadowRoot): Lighting {
       const rects = [...lit.querySelectorAll('rect')];
       const paths = [...lit.querySelectorAll('path')];
       const dots = [...lit.querySelectorAll('circle')];
-      // The element's own edge, where it's the element that's lit and not a spot of it.
-      const edge = at === undefined ? div('edge') : undefined;
+      // The element's own shadow, or else the edge of its box, where it's the element that's lit and not a spot of it.
+      const unshade = at === undefined ? shade(element) : undefined;
+      const edge = at === undefined && unshade === undefined ? div('edge') : undefined;
       if (edge !== undefined) lit.append(edge);
       // A ring that leaves the element as the popup opens on it, once.
       const pulse = reduced() ? undefined : div('pulse');
@@ -298,6 +312,7 @@ export function spotlight(root: ShadowRoot): Lighting {
         clearTimeout(lift);
         window.removeEventListener('pointermove', moved, true);
         lit.remove();
+        unshade?.();
         pulse?.remove();
         veil.classList.remove('lifted');
         dark();
