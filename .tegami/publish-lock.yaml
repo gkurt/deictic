@@ -1,21 +1,29 @@
 core:changelogs:
-  - content: "---\npackages:\n  deictic:\n    type: minor\n---\n\n### An agent driving the browser can use deictic in the page through WebMCP, with `deictic({ webmcp: true })`\n\nWhat the person points at, where an element is written, the elements a file renders, the person's marks, React's state, screenshots, recordings and the board's tasks, as tools in `document.modelContext` (agent-browser turns it on in its Chrome). With `webmcp: { write: true }`, it can also add tasks and replies, set Tailwind classes, and undo. A plugin's page half offers its own with `webmcp(context)`.\n"
-    filename: webmcp.md
+  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### A task's screenshot and HTML snapshot are of the element as it was pressed, where the page took it away before the task was added\n\nA hover card that closed while you typed is still in the shot.\n"
+    filename: frozen-shot-of-gone-element.md
+    v: 0.0.0
+  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### The element pointed at, and the popup's, has a green drop shadow of its own shape, so it's plain which element it is\n"
+    filename: element-edge.md
+    v: 0.0.0
+  - content: "---\npackages:\n  deictic:\n    type: minor\n---\n\n### The wheel steps through the elements at the pointer while the shortcut's keys are held\n\nUp towards the back (what's behind the frontmost element, and the elements around each), down towards the front. A press opens the popup on the one it chose.\n"
+    filename: wheel-through-elements.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - webmcp.md
+      - frozen-shot-of-gone-element.md
+      - element-edge.md
+      - wheel-through-elements.md
     id: npm:deictic
     updated: true
   - id: npm:site
     updated: false
   - id: npm:example-next
     updated: false
-  - id: npm:example-rspack
+  - id: npm:example-bun
     updated: false
   - id: npm:example-slop
     updated: false
-  - id: npm:example-bun
+  - id: npm:example-rspack
     updated: false
   - id: npm:example-vite
     updated: false
@@ -23,7 +31,7 @@ npm:packages:
   - id: npm:deictic
   - id: npm:site
   - id: npm:example-next
-  - id: npm:example-rspack
-  - id: npm:example-slop
   - id: npm:example-bun
+  - id: npm:example-slop
+  - id: npm:example-rspack
   - id: npm:example-vite

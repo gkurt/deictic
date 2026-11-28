@@ -1,3 +1,15 @@
+## deictic@0.14.0
+
+### A task's screenshot and HTML snapshot are of the element as it was pressed, where the page took it away before the task was added
+
+A hover card that closed while you typed is still in the shot.
+
+### The element pointed at, and the popup's, has a green drop shadow of its own shape, so it's plain which element it is
+
+### The wheel steps through the elements at the pointer while the shortcut's keys are held
+
+Up towards the back (what's behind the frontmost element, and the elements around each), down towards the front. A press opens the popup on the one it chose.
+
 ## deictic@0.13.0
 
 ### An agent driving the browser can use deictic in the page through WebMCP, with `deictic({ webmcp: true })`
