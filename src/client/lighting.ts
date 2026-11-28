@@ -28,6 +28,8 @@ export interface Pointed {
   count: number;
   /** The plugins' own tags for what's under the pointer (`ClientPlugin.tag`), after deictic's. */
   tags?: Tag[];
+  /** Where the wheel has it among the marked elements at the point, from 1 at the front, and how many they are. */
+  depth?: { at: number; of: number };
 }
 
 export interface Lighting {
@@ -43,6 +45,16 @@ export interface Lighting {
  * element has to show apart from it.
  */
 export const CLEAR = 8;
+
+/**
+ * Puts an edge on an element's own box, with its own corners: the ring is `CLEAR` off, around a child that fills its
+ * parent as around the parent, so it's the edge that says which of them it is. Drawn here, never as a style of the
+ * element's: a filter there would make it what its fixed descendants are placed in, and be in its shots.
+ */
+function edgeOn(edge: HTMLElement, el: Element, box: DOMRect): void {
+  place(edge, box);
+  edge.style.borderRadius = getComputedStyle(el).borderRadius;
+}
 
 const grown = (r: DOMRect) => new DOMRect(r.left - CLEAR, r.top - CLEAR, r.width + 2 * CLEAR, r.height + 2 * CLEAR);
 
@@ -114,7 +126,8 @@ export function spotlight(root: ShadowRoot): Lighting {
   ring.append(caption);
   const guides = { left: div('guide gx'), right: div('guide gx'), top: div('guide gy'), bottom: div('guide gy') };
   const inner = div('inner');
-  aim.append(...Object.values(guides), ring);
+  const edge = div('edge');
+  aim.append(...Object.values(guides), edge, ring);
   root.append(veil, aim, inner);
 
   let pointing = false;
@@ -135,7 +148,7 @@ export function spotlight(root: ShadowRoot): Lighting {
   const part = (className: string, text: string) => Object.assign(document.createElement('span'), { className, textContent: text });
 
   return {
-    point({ el, pointed, target, names, count, tags = [] }, glide = true) {
+    point({ el, pointed, target, names, count, tags = [], depth }, glide = true) {
       pointing = true;
       const box = el.getBoundingClientRect();
       const r = grown(box);
@@ -143,6 +156,7 @@ export function spotlight(root: ShadowRoot): Lighting {
       aim.classList.toggle('glide', glide && aim.classList.contains('shown'));
       place(ring, r);
       ring.style.borderRadius = `${radius}px`;
+      edgeOn(edge, el, box);
       guides.left.style.translate = `${r.left}px`;
       guides.right.style.translate = `${r.right - 1}px`;
       guides.top.style.translate = `0 ${r.top}px`;
@@ -157,6 +171,7 @@ export function spotlight(root: ShadowRoot): Lighting {
       const dim = [
         `${Math.round(box.width)}×${Math.round(box.height)}`,
         ...(count > 1 ? [`×${count}`] : []),
+        ...(depth === undefined ? [] : [`↕ ${depth.at}/${depth.of}`]),
         ...(pointed === undefined ? [] : [`› ${nameOf(pointed)}`]),
       ];
       // By the component that wrote it, where the page says which: its name alone for its only element, and with
@@ -204,6 +219,9 @@ export function spotlight(root: ShadowRoot): Lighting {
       const rects = [...lit.querySelectorAll('rect')];
       const paths = [...lit.querySelectorAll('path')];
       const dots = [...lit.querySelectorAll('circle')];
+      // The element's own edge, where it's the element that's lit and not a spot of it.
+      const edge = at === undefined ? div('edge') : undefined;
+      if (edge !== undefined) lit.append(edge);
       // A ring that leaves the element as the popup opens on it, once.
       const pulse = reduced() ? undefined : div('pulse');
       if (pulse !== undefined) {
@@ -220,7 +238,8 @@ export function spotlight(root: ShadowRoot): Lighting {
       const follow = () => {
         frame = requestAnimationFrame(follow);
         const on = element.isConnected;
-        const e = at === undefined ? grown(element.getBoundingClientRect()) : spotOf(element, at);
+        const box = element.getBoundingClientRect();
+        const e = at === undefined ? grown(box) : spotOf(element, at);
         const p = panel.getBoundingClientRect();
         const now = on ? [e.left, e.top, e.width, e.height, p.left, p.top, p.width, p.height].join() : '';
         if (now === was) return;
@@ -237,6 +256,7 @@ export function spotlight(root: ShadowRoot): Lighting {
           pulse.style.borderRadius = `${radius}px`;
         }
         first = false;
+        if (edge !== undefined) edgeOn(edge, element, box);
         for (const rect of rects) {
           for (const [name, value] of Object.entries({ x: e.left, y: e.top, width: e.width, height: e.height, rx: radius }))
             rect.setAttribute(name, String(value));

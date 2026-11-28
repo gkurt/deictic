@@ -25,7 +25,7 @@
 ## What
 
 Hold **Alt** and point: the page dims around the element, lit with its tag and the file and line that rendered it. **Alt-click**,
-and say what should change. Alt also brings up the tools: draw on the page, take a screenshot, record the screen or
+and say what should change (turn the wheel first to reach the element around it, or behind it). Alt also brings up the tools: draw on the page, take a screenshot, record the screen or
 your voice, or pin a task to any point. What they make goes with your next task.
 
 The task goes to a [Vercel Board](https://vercel.com/docs/board), for you, a teammate or an agent to work.

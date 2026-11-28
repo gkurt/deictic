@@ -316,10 +316,17 @@ export function composerIn(context: ClientContext, options: ComposerOptions): Co
 
   const text = element('textarea', { placeholder: options.placeholder, rows: 1 });
   const chipsEl = element('div', { className: 'chips' });
-  /** A shot of `of`: as the press froze it, where it's the popup's own element still first, else as the page is now. */
-  const shotOf = (s: Capture, of: Element) => {
-    const frozen = about[0]?.own === true && onPage(about[0]) === of ? options.frozen : undefined;
-    return frozen === undefined ? s.capture(of) : frozen.catch(() => s.capture(of));
+  /**
+   * A shot of the first element, and whether it's `of` it (its `box` the element's): as the press froze the page,
+   * where that's the popup's own element, though the page has taken it away since (a hover card that closed: the
+   * frozen page still has it), else as the page is now, and of the page where it has no first element.
+   */
+  const shotOf = async (s: Capture): Promise<{ shot: Shot; of: boolean }> => {
+    const first = onPage(about[0]);
+    const frozen = about[0]?.own === true ? options.frozen : undefined;
+    const now = async () => ({ shot: await s.capture(first ?? document.documentElement), of: first !== undefined });
+    if (frozen === undefined) return now();
+    return frozen.then((shot) => ({ shot, of: true }), now);
   };
   const camera = toolButton(
     CAMERA,
@@ -558,7 +565,7 @@ export function composerIn(context: ClientContext, options: ComposerOptions): Co
     problem.textContent = '';
     try {
       if (old === undefined) doing.textContent = 'Capturing…';
-      const shot = old?.drawn?.shot ?? (await shotOf(shots, onPage(about[0]) ?? document.documentElement));
+      const shot = old?.drawn?.shot ?? (await shotOf(shots)).shot;
       doing.textContent = '';
       const picture: Picture = { url: shot.url, ...shot.size };
       const marks = await notes.edit(picture, old?.drawn?.marks ?? [], { signal: aborts.signal });
@@ -692,19 +699,20 @@ export function composerIn(context: ClientContext, options: ComposerOptions): Co
     doing.textContent = 'Capturing…';
     // Of the first element, which the shot then says the place of; of the page, with none on it.
     const first = onPage(about[0]);
-    const of = first ?? document.documentElement;
-    const now = await shotOf(shots, of);
-    const where = first === undefined ? {} : { box: now.box };
-    // The others as the page has them, moved by as much as the shot has the first off where the page has it.
-    const live = of.getBoundingClientRect();
-    const boxes = about.flatMap((a) => {
+    const { shot: now, of } = await shotOf(shots);
+    const where = of ? { box: now.box } : {};
+    // The others as the page has them, moved by as much as the shot has the first off where the page has it (by
+    // nothing where the page has it no more).
+    const live = of ? first?.getBoundingClientRect() : undefined;
+    const off = live === undefined ? { x: 0, y: 0 } : { x: now.box.x - live.left, y: now.box.y - live.top };
+    const boxes = about.flatMap((a, i) => {
+      if (i === 0) return !of || (a.own && options.at !== undefined) ? [] : [now.box];
       const it = onPage(a);
       if (it === undefined) return [];
-      if (it === first) return a.own && options.at !== undefined ? [] : [now.box];
       const r = it.getBoundingClientRect();
-      return [{ x: r.left + now.box.x - live.left, y: r.top + now.box.y - live.top, width: r.width, height: r.height }];
+      return [{ x: r.left + off.x, y: r.top + off.y, width: r.width, height: r.height }];
     });
-    const spot = first !== undefined && about[0]?.own === true ? options.at : undefined;
+    const spot = of && about[0]?.own === true ? options.at : undefined;
     const circled = spot === undefined ? undefined : { x: now.box.x + spot.x, y: now.box.y + spot.y };
     if (boxes.length === 0 && circled === undefined) return [{ id: now.id, url: now.url }, ...kept];
     try {

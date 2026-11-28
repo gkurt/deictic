@@ -179,7 +179,12 @@ export default defineClientPlugin<Model, Op>({
     const back = context.resumed;
     // The server half's `html` option, which takes the button away; a page half with no options (a `standalone` server's) has it.
     const sendsHtml = (context.options as { html?: boolean } | undefined)?.html !== false;
-    const own = (): About[] => [{ target: context.target, own: true, el: context.element }];
+    // What the page said of the popup's element as it opened: the task's, where the page has taken the element away
+    // by the time it's added (a hover card that closed), as its frozen shot is.
+    let seenFirst: Seen | undefined;
+    const own = (): About[] => [
+      { target: context.target, own: true, el: context.element, ...(seenFirst === undefined ? {} : { seen: seenFirst }) },
+    ];
     const inspector = context.use('react');
     /**
      * What React's DevTools would show of an element, where the react plugin is loaded: read now, while the page has
@@ -215,6 +220,7 @@ export default defineClientPlugin<Model, Op>({
         html: masked.outerHTML.slice(0, HTML),
       };
     };
+    if (context.element.isConnected) seenFirst = seenOf(own()[0]!);
     /** The page the task is about: this one, or the one the panel left where none of its elements is on this one. */
     const wherever = (about: About[]): Pick<Kept, 'page' | 'viewport'> => {
       if (back !== undefined && about.length > 0 && !about.some((a) => onPage(a) !== undefined)) {

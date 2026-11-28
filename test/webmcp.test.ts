@@ -159,6 +159,59 @@ test.skipIf(browser === undefined)('says what the person points at: nothing, the
   await page.close();
 });
 
+test.skipIf(browser === undefined)(
+  'steps with the wheel through what is at the pointer: back to what is around and behind, and forward',
+  async () => {
+    const page = await pageWith();
+    // Something behind the page's own: <main> is drawn over it.
+    await page.evaluate(() => {
+      document.body.insertAdjacentHTML('afterbegin', '<span data-deictic="src/Under.tsx:2:3" style="position: fixed; inset: 0"></span>');
+      document.querySelector('main')!.style.position = 'relative';
+    });
+    const button = await page.evaluate(() => document.querySelector('button')!.getBoundingClientRect().toJSON() as DOMRect);
+    const [x, y] = [button.x + 10, button.y + 10];
+    const lit = async () => {
+      await page.waitForTimeout(100);
+      const { answer } = (await call(page, 'deictic_pointed')) as { answer: { pointing: { element: { place: string } } } };
+      return answer.pointing.element.place;
+    };
+    const scrolled = () => page.evaluate(() => scrollY);
+    await page.evaluate(() => (document.body.style.height = '3000px'));
+    await page.keyboard.down('Alt');
+    await page.mouse.move(x, y);
+    expect(await lit()).toBe('src/App.tsx:12:7');
+    await page.mouse.wheel(0, -100);
+    expect(await lit()).toBe('src/App.tsx:3:5');
+    await page.mouse.wheel(0, -100);
+    expect(await lit()).toBe('src/Under.tsx:2:3');
+    // The last: there's nothing further back.
+    await page.mouse.wheel(0, -100);
+    expect(await lit()).toBe('src/Under.tsx:2:3');
+    await page.mouse.wheel(0, 100);
+    expect(await lit()).toBe('src/App.tsx:3:5');
+    expect(await scrolled()).toBe(0);
+    // A press opens the popup on what the wheel chose, not on what's in front of it.
+    await page.mouse.click(x, y);
+    await page.keyboard.up('Alt');
+    expect(await call(page, 'deictic_pointed')).toMatchObject({
+      answer: { pointing: { element: { place: 'src/App.tsx:3:5' }, popup: true } },
+    });
+    await page.keyboard.press('Escape');
+    // Away from where the wheel chose, it's what's under the pointer again; and without the keys the wheel is the page's.
+    await page.keyboard.down('Alt');
+    await page.mouse.move(x, y);
+    await page.mouse.wheel(0, -100);
+    expect(await lit()).toBe('src/App.tsx:3:5');
+    await page.mouse.move(x + 20, y);
+    expect(await lit()).toBe('src/App.tsx:12:7');
+    await page.keyboard.up('Alt');
+    await page.mouse.wheel(0, 100);
+    await page.waitForTimeout(100);
+    expect(await scrolled()).toBe(100);
+    await page.close();
+  },
+);
+
 test.skipIf(browser === undefined)('draws a mark for the person, lists it with what it is about, and removes it', async () => {
   const page = await pageWith();
   const { answer } = (await call(page, 'annotations_add', { element: 'button', note: 'This one' })) as { answer: { added: string[] } };

@@ -73,6 +73,11 @@ const LAST = 'deictic:tab';
 /** How long a read may take, in milliseconds, before the popup says it's reading. */
 const SLOW = 200;
 const STARTED = Symbol.for('deictic');
+/** How far the pointer may go from where the wheel chose an element, in pixels, and still mean it: a press's own shake. */
+const STILL = 6;
+/** How much of the wheel is a step, in pixels (a mouse's notch is 100; a trackpad sends many small ones), and the least time between two, in ms. */
+const NOTCH = 50;
+const STEP = 60;
 
 function icon(path: string, width = 2): string {
   return `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -311,6 +316,43 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp }: S
     const el = under === undefined || under === host ? undefined : markedAround(under);
     return el === undefined ? undefined : { el, pointed: under === el ? undefined : under };
   };
+  /**
+   * Every marked element at a point, from the front back: what's drawn there, each by the nearest marked element
+   * around it (so one behind the frontmost, and the elements around each), then the marked elements around those
+   * that don't reach the point themselves. What the wheel steps through.
+   */
+  const stackAt = (x: number, y: number): Element[] => {
+    const under = (within: Document | ShadowRoot): Element[] =>
+      within.elementsFromPoint(x, y).flatMap((el) => {
+        // A shadow root answers what's around its host too, which the document already has.
+        if (el === host || (within !== document && el.getRootNode() !== within)) return [];
+        return el.shadowRoot === null ? [el] : [...under(el.shadowRoot), el];
+      });
+    const around = (el: Element) => {
+      const within = el.getRootNode();
+      const up = el.parentElement ?? (within instanceof ShadowRoot ? within.host : null);
+      return up === null ? undefined : markedAround(up);
+    };
+    const found = new Set<Element>();
+    for (const el of under(document)) {
+      const marked = markedAround(el);
+      if (marked !== undefined) found.add(marked);
+    }
+    // Those added as it goes are gone over too, and add nothing: what's around them is in by then.
+    for (const el of found) for (let up = around(el); up !== undefined; up = around(up)) found.add(up);
+    return [...found];
+  };
+  // The element the wheel chose while the keys were held, and where: what's pointed at, in the frontmost's place,
+  // until the pointer leaves that point or the keys are let go.
+  let chosen: { el: Element; x: number; y: number } | undefined;
+  const chosenAt = (x: number, y: number) =>
+    chosen !== undefined && chosen.el.isConnected && Math.hypot(x - chosen.x, y - chosen.y) <= STILL ? chosen.el : undefined;
+  /** What a point means while the keys are held: the wheel's element, or what `hitAt` finds. */
+  const aimedAt = (x: number, y: number): ReturnType<typeof hitAt> => {
+    const el = chosenAt(x, y);
+    // Nothing inside it is pointed at: it was chosen over what's under the pointer.
+    return el === undefined ? hitAt(x, y) : { el, pointed: undefined };
+  };
   // The plugins whose keys are held now, as the last event said: what's pointed at is shown while there are any.
   let held: typeof plugins = [];
   // What plugins show on the page while it's pointed on (`pointing`), each with what takes it away.
@@ -339,6 +381,7 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp }: S
   };
   const hide = () => {
     held = [];
+    chosen = undefined;
     tools.point(false);
     drawer.point(false);
     glance(false);
@@ -374,7 +417,12 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp }: S
       if (lit !== undefined) relight();
       return;
     }
-    const hit = pointer === undefined || (held.length === 0 && !picking) ? undefined : hitAt(pointer.x, pointer.y, picking);
+    const hit =
+      pointer === undefined || (held.length === 0 && !picking)
+        ? undefined
+        : picking
+          ? hitAt(pointer.x, pointer.y, true)
+          : aimedAt(pointer.x, pointer.y);
     const el = hit?.el;
     const target = el === undefined ? undefined : targetOf(el);
     if (el === undefined || target === undefined) return lighting.hide();
@@ -397,14 +445,26 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp }: S
         return [];
       }
     });
+    // Where the wheel has it, said while it's not the front: that there are others, and which way they are.
+    const stack = !picking && chosenAt(at.x, at.y) === el ? stackAt(at.x, at.y) : [];
+    const depth = stack.includes(el) ? { at: stack.indexOf(el) + 1, of: stack.length } : undefined;
     lighting.point(
-      { el, ...(hit?.pointed === undefined ? {} : { pointed: hit.pointed }), target, names, count: sameAs(el).length, tags },
+      {
+        el,
+        ...(hit?.pointed === undefined ? {} : { pointed: hit.pointed }),
+        target,
+        names,
+        count: sameAs(el).length,
+        tags,
+        ...(depth === undefined ? {} : { depth }),
+      },
       glide,
     );
     litLast = { element: el, ...(hit?.pointed === undefined ? {} : { pointed: hit.pointed }), when: Date.now() };
   };
   const update = (e: MouseEvent | KeyboardEvent) => {
     held = heldBy(e);
+    if (held.length === 0) chosen = undefined;
     if (held.length === 0 && !picking) return hide();
     tools.point(held.length > 0);
     drawer.point(held.length > 0);
@@ -416,9 +476,37 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp }: S
     'mousemove',
     (e) => {
       pointer = { x: e.clientX, y: e.clientY };
+      if (chosenAt(e.clientX, e.clientY) === undefined) chosen = undefined;
       update(e);
     },
     { capture: true, passive: true },
+  );
+  // The wheel, while the keys are held: through the marked elements at the pointer, up towards the back (what's
+  // behind the frontmost, and the elements around each) and down towards the front. The page doesn't scroll for it.
+  let rolled = 0;
+  let stepped = 0;
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      if (picking || heldBy(e).length === 0 || e.composedPath().includes(host)) return;
+      const stack = stackAt(e.clientX, e.clientY);
+      if (stack.length === 0) return;
+      e.preventDefault();
+      // In pixels, whatever it counts in; along x where a held key has the browser turn the wheel that way.
+      rolled += (e.deltaY === 0 ? e.deltaX : e.deltaY) * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 800 : 1);
+      if (Math.abs(rolled) < NOTCH) return;
+      const back = rolled < 0;
+      rolled = 0;
+      if (e.timeStamp - stepped < STEP) return;
+      stepped = e.timeStamp;
+      const from = chosenAt(e.clientX, e.clientY);
+      const at = from === undefined ? 0 : Math.max(0, stack.indexOf(from));
+      const next = Math.max(0, Math.min(at + (back ? 1 : -1), stack.length - 1));
+      chosen = next === 0 ? undefined : { el: stack[next]!, x: e.clientX, y: e.clientY };
+      pointer = { x: e.clientX, y: e.clientY };
+      update(e);
+    },
+    { capture: true, passive: false },
   );
   window.addEventListener('keydown', update, true);
   window.addEventListener('keyup', update, true);
@@ -439,7 +527,7 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp }: S
     'pointerdown',
     (e) => {
       if (e.composedPath().includes(host) || pressedBy(e) === undefined) return;
-      const hit = hitAt(e.clientX, e.clientY);
+      const hit = aimedAt(e.clientX, e.clientY);
       if (hit === undefined) return;
       for (const { plugin } of given) {
         try {
@@ -457,7 +545,7 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp }: S
     (e) => {
       press = {};
       if (e.composedPath().includes(host)) return;
-      if (pressedBy(e) !== undefined && hitAt(e.clientX, e.clientY) !== undefined) e.preventDefault();
+      if (pressedBy(e) !== undefined && aimedAt(e.clientX, e.clientY) !== undefined) e.preventDefault();
     },
     true,
   );
@@ -467,7 +555,7 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp }: S
   const pressed = (e: MouseEvent) => {
     if (e.composedPath().includes(host)) return;
     const found = pressedBy(e);
-    const hit = found === undefined ? undefined : hitAt(e.clientX, e.clientY);
+    const hit = found === undefined ? undefined : aimedAt(e.clientX, e.clientY);
     const target = hit === undefined ? undefined : targetOf(hit.el);
     if (found === undefined || hit === undefined || target === undefined) return;
     e.preventDefault();

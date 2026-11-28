@@ -135,6 +135,14 @@ export const STYLE = `
   border: 1.5px solid var(--deictic-accent);
   box-shadow: 0 0 0 4px rgb(18 179 88 / 0.14), 0 0 32px rgb(18 179 88 / 0.5), inset 0 0 24px rgb(18 179 88 / 0.1);
 }
+/* The element's own edge, a glow on its box: which element it is, where the ring could be around its parent as well. */
+.edge {
+  position: absolute;
+  box-sizing: border-box;
+  box-shadow: 0 0 0 1.5px var(--deictic-accent), 0 0 8px 1px rgb(18 179 88 / 0.6);
+}
+/* Fainter under the popup: an outline or a ring tried on the element shows through it. */
+.lit .edge { box-shadow: 0 0 0 1px rgb(18 179 88 / 0.5), 0 0 8px 1px rgb(18 179 88 / 0.45); }
 /* From the element's edges across the window: what it lines up with, anywhere on the page. */
 .guide { position: absolute; left: 0; top: 0; opacity: 0.35; }
 .guide.gx { width: 1px; height: 100%; background: linear-gradient(transparent, var(--deictic-accent) 20% 80%, transparent); }
@@ -183,7 +191,7 @@ export const STYLE = `
     transition: opacity 0.3s, left 0.24s cubic-bezier(0.3, 0.7, 0.2, 1), top 0.24s cubic-bezier(0.3, 0.7, 0.2, 1),
       width 0.24s cubic-bezier(0.3, 0.7, 0.2, 1), height 0.24s cubic-bezier(0.3, 0.7, 0.2, 1), border-radius 0.24s;
   }
-  .aim.glide .ring {
+  .aim.glide .ring, .aim.glide .edge {
     transition: left 0.24s cubic-bezier(0.3, 0.7, 0.2, 1), top 0.24s cubic-bezier(0.3, 0.7, 0.2, 1),
       width 0.24s cubic-bezier(0.3, 0.7, 0.2, 1), height 0.24s cubic-bezier(0.3, 0.7, 0.2, 1), border-radius 0.24s;
   }

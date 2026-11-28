@@ -101,7 +101,13 @@ tab: while its keys are held, the element's caption names that tab.
 While the keys are held the page dims around the element pointed at, which stays lit, with guides from its edges
 across the window. Its caption says what it is: with React in development, the component whose JSX has it, `<Plan>
 <li>`, or the component alone, `<Badge>`, for the only element one writes; otherwise its tag. The popup opens beside it, tied to it by a line, and the page gets its light back once the
-pointer has been out on it a moment. Nothing of it takes the pointer from the page.
+pointer has been out on it a moment. Nothing of it takes the pointer from the page. The element's own box has a glowing
+edge too, so it's plain which element it is where the light around it could as well be its parent's.
+
+Turn the wheel while the keys are held to step through the elements at the pointer: up towards the back (what's
+behind the frontmost one, and the elements around each), down towards the front again. The caption says where it is
+(`↕ 2/5`), a press opens the popup on that one, and moving the pointer on goes back to what's under it. The page
+doesn't scroll meanwhile.
 
 The tasks are on the page, too. While the keys are held, and while the Task tab is open, every element with a task
 still to do has a pin on its corner: how many, in the colour of the furthest along, with a dot where one has
@@ -312,7 +318,8 @@ With `rrweb()`, a task's screenshot is the page as it was when you Alt-clicked, 
 tooltip, a hover card, a menu or a toast that the popup's pointer and focus close, or that time takes away, is still
 in it. The page is taken as the press goes down and rendered while you type. What's hovered and focused shows as it
 was (`:hover`, `:focus`, `:focus-visible`, `:focus-within`, Tailwind's `hover:` classes too), which a copy of the page
-otherwise loses. Another element attached later is shot as it's attached; `dom()` takes the page as the task goes.
+otherwise loses. So is the element itself: where the page has taken it away by the time you add the task, the
+screenshot and the HTML snapshot are still of it. Another element attached later is shot as it's attached; `dom()` takes the page as the task goes.
 
 Masking follows [rrweb](https://github.com/rrweb-io/rrweb)'s names and defaults: `rr-block` blanks an element
 (`blockClass`, `blockSelector`), `rr-mask` masks its text (`maskTextClass`, `maskTextSelector`), and `maskAllInputs`

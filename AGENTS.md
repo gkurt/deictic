@@ -206,7 +206,9 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   the pointer while a shortcut's keys are held; not `glide` where the page scrolled), `hide`, and `hold(element, panel, at?)`
   (the popup's element, for as long as it's open, or with `at` a circle of `SPOT` around that point of it: `spotOf`). It dims the page around the element with one shadow (`.veil`, under
   annotations' marks), and draws a ring, guides from its edges across the window and a caption (`.aim`); what's under
-  the pointer inside the element, where it differs, is dashed (`.inner`). The light glides from one element to the
+  the pointer inside the element, where it differs, is dashed (`.inner`). The element's own box has an edge (`.edge`,
+  `edgeOn`: a glow on its box with its own corners, in the overlay, never a style of the element's; fainter while held,
+  so a ring tried on it shows), as the ring, `CLEAR` off, could be its parent's as well. The light glides from one element to the
   next, by CSS transitions that only `.glide` turns on. Held, the ring and the line to the popup are SVG strokes (`.lit`,
   followed each frame; `CLEAR` pixels off the element, so a border tried on it shows apart from the ring; the line is
   drawn out with a light along it, CSS, once), with wide faint strokes
@@ -246,7 +248,11 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   `data-deictic-modal` is in the root, Esc is that modal's, not the popup's. Pointing goes down through open
   shadow roots (not the overlay's): the target is the nearest marked element around what's under the pointer,
   out through hosts, and what's under it, where it differs, is dashed and given to the panel as `pointed`
-  (a task names its path and HTML). On an element that's not on the page (back from `away`, where the page moved on or
+  (a task names its path and HTML). The wheel, while the keys are held, steps through `stackAt(x, y)`, every marked
+  element at the point from the front back (`elementsFromPoint`, each by its nearest marked element, then the marked
+  elements around those): up towards the back, down towards the front, the page not scrolled. What it chose (`chosen`)
+  is what's pointed at and pressed (`aimedAt`, with nothing `pointed` inside it; the caption says `↕ 2/5`) until the
+  pointer is `STILL` pixels from there or the keys are let go. On an element that's not on the page (back from `away`, where the page moved on or
   another loaded) it opens in the middle, nothing lit, its bar saying `not on this page`. The popup is
   glass, its tabs pills, the tag in its bar; `keepInView` puts it to the element's right or left where there's room
   (`APART` from it, level with its top, as tall as the window lets it be), else below or above.
@@ -483,7 +489,9 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   A task that's added reloads the store and closes the popup (open, saying so, where it went without something attached). Its composer is `composer.ts`'s. With
   screenshots loaded it attaches a shot: the op names it, `apply` uploads it to the board
   through `use('screenshots')` (the server context kept from `setup`), and the record keeps the
-  attachment's ID for redo. A shot, recording or voice clip no longer kept (past its plugin's `keep`, or cleaned) is
+  attachment's ID for redo. Where the page has taken the popup's element away by the time the task is added (a hover
+  card that closed), the shot is still the frozen one, with its `box` (`shotOf`), and the task says the element as the
+  page said it when the tab mounted (`seenFirst`, its `About.seen`). A shot, recording or voice clip no longer kept (past its plugin's `keep`, or cleaned) is
   left out, not the task: `keptOf` drops it from the op, `deictic.dropped.N` says so, which `read`
   gives back as `Task.dropped` for the panel to say; only a task left with nothing to say is refused. The field is
   a composer (`.composer`): the chips, the textarea (as tall as what's typed, to `GROWN`), and `.attach`, icon
