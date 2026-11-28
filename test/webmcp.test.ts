@@ -38,10 +38,8 @@ const server = Bun.serve({
       : new Response(html, { headers: { 'content-type': 'text/html' } }),
 });
 
-afterAll(async () => {
-  await browser?.close();
-  await server.stop();
-});
+// Not the browser: it's the one every test file shares (`browserOf`), and another's tests may come after these.
+afterAll(() => server.stop());
 
 /** Chrome's `document.modelContext`, standing in: what's registered is kept, by name, to call. */
 const FAKE = () => {
