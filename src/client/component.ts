@@ -17,13 +17,20 @@ export interface Owner {
   child?: Owner | null;
   sibling?: Owner | null;
   return?: Owner | null;
+  _debugStack?: unknown;
 }
 
 /** React's fiber of an element it rendered, which it keeps on the element under a key of its own. */
 export const fiberOf = (el: Element): Owner | undefined => {
+  const keyed = el as unknown as Record<string, Owner | undefined>;
+  // A root's elements share the key: the last one found is tried first, as this is asked of many elements a frame.
+  if (fiberKey !== undefined && keyed[fiberKey] !== undefined) return keyed[fiberKey];
   const key = Object.keys(el).find((k) => k.startsWith('__reactFiber$'));
-  return key === undefined ? undefined : (el as unknown as Record<string, Owner>)[key];
+  if (key === undefined) return undefined;
+  fiberKey = key;
+  return keyed[key];
 };
+let fiberKey: string | undefined;
 
 export const ownerOf = (of: Owner | undefined): Owner | undefined => of?._debugOwner ?? of?.owner ?? undefined;
 

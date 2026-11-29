@@ -28,6 +28,10 @@ export interface Located {
 /** Whether an opening tag is a host element's, `<div>` or `<svg>`, not a component's or a namespaced one. */
 export const isHost = (el: JSXOpeningElement) => el.name.type === 'JSXIdentifier' && /^[a-z]/.test(el.name.name);
 
+/** Whether an opening tag is a component's, `<Search>` or `<motion.div>`. */
+export const isComponent = (el: JSXOpeningElement) =>
+  el.name.type === 'JSXMemberExpression' || (el.name.type === 'JSXIdentifier' && /^[^a-z]/.test(el.name.name));
+
 /**
  * `code` with every host element marked, `file` being its path from the project's root, and `append`
  * after it (the client's import, in the browser); nothing when there is nothing to mark, or the module

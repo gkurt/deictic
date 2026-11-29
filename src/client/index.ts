@@ -24,7 +24,19 @@ import { gestureOf, type Shortcut } from '#src/shortcut.ts';
 
 import { dropAway, keepAway, keptAway } from './away.ts';
 import { named, tell } from './component.ts';
-import { ATTRIBUTE, div, markedAround, nameOf, POPUP_CLOSED, POPUP_OPENED, type PopupOpened, reduced, sameAs, targetOf } from './dom.ts';
+import {
+  ATTRIBUTE,
+  div,
+  markedAround,
+  nameOf,
+  PLACED,
+  POPUP_CLOSED,
+  POPUP_OPENED,
+  type PopupOpened,
+  reduced,
+  sameAs,
+  targetOf,
+} from './dom.ts';
 import { drawerIn } from './drawer.ts';
 import { openLightbox } from './lightbox.ts';
 import { CLEAR, type Lighting, spotlight, spotOf } from './lighting.ts';
@@ -510,6 +522,10 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp, glo
     },
     { capture: true, passive: false },
   );
+  // An element's place is known now that wasn't when it was pointed at (`markOf`): what's pointed at is read again.
+  window.addEventListener(PLACED, () => {
+    if ((held.length > 0 || picking) && frame === 0) frame = requestAnimationFrame(() => show(true));
+  });
   window.addEventListener('keydown', update, true);
   window.addEventListener('keyup', update, true);
   window.addEventListener('blur', hide);

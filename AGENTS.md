@@ -76,7 +76,11 @@ must stay small and dependency-free, and the tools, which run beside the bundler
 - `src/tools/locate.ts`: the transform. Marks host elements (lowercase JSX tags) with
   `data-deictic="file:line:column"`, where the opening tag's `<` is, in UTF-16 columns from 1, in `.jsx`, `.tsx`
   and plain `.js` modules (`JSX`; `parse` reads JSX in `.js`, and a module with no `<tag` in it isn't parsed).
-  Must see the source as written, so integrations run it first. `lineStarts`, `position`, `offsetOf`.
+  Must see the source as written, so integrations run it first. `lineStarts`, `position`, `offsetOf`. Components'
+  tags are never marked, and nothing is passed to a component: a prop on every component is the project's to see, and
+  breaks those that check theirs. `isComponent` is for `sourceAt`, which takes a component's tag (at the place, or
+  the last one before it on its line) where no element of the target's tag is there: the place of an element a
+  library wrote, which the react plugin reads off React's fibers.
 - `src/tools/source.ts`: `sourceAt`, a target's file parsed (a JSX module, or an `.astro` component, whose `program`
   is its frontmatter's) and its opening tag found by offset and tag, or else the only one of its tag on that line (the page may count columns in code a plugin changed before deictic's), or a `Refusal` saying what the line has; `resolveFile`, which refuses anything
   outside the root or under `node_modules`; `applyEdits`, the edits as each file's new text (a file that isn't there made where every edit to it is at 0, as a locale's first translation is).
@@ -169,7 +173,12 @@ must stay small and dependency-free, and the tools, which run beside the bundler
   under the owner's fiber, to `LOOKED`), kept per element; `tell` writes it, `<Plan> <li>`, `<Badge>` or `<li>`. The
   caption, the popup's bar, a pin's card and tasks' element chips all say an element this way.
 - `src/client/dom.ts`: `div`, `place`, `nameOf`, `reduced`, the little the overlay's parts all draw with, the mark
-  (`ATTRIBUTE`, `targetOf`, `sameAs`: a plugin's page half reads them from here, not from the overlay),
+  (`ATTRIBUTE`, `targetOf`, `sameAs`: a plugin's page half reads them from here, not from the overlay; `markOf(el)`
+  is an element's mark, its own attribute or, for one with none, what `placeWith`'s function says, which the react
+  plugin sets; `markedAround` goes out by `markOf`; `placed(mark)` is every element of a mark, by the attribute and,
+  for a place that isn't an attribute, those asked about before, as no selector finds them: never query
+  `[data-deictic=…]` yourself; `PLACED` is what `window` hears once a place that wasn't known when asked is, and the
+  overlay shows what's pointed at again),
   `toolButton(strokes, name, keys, run)`, a tool panel's icon button (`MOD` is Control, or Meta on a Mac), and
   `controlFor(within, e, loose)`, the control a key is for by its `aria-keyshortcuts`.
 - `src/client/tools.ts`: `toolPanel(root, { spotAt, aim })`, the tool panel (`.tool-panel`; "panel" alone is a tab's
@@ -385,7 +394,12 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   `network/mask.ts` is the masking, rrweb's `transformRequestFn`: `maskRequest` blanks by name (`sensitive`) in a URL's
   query and fragment, headers and JSON or form bodies, cuts bodies, and drops deictic's own requests (a recording
   sends itself each second) and the `ignore`d. `test/network.test.ts` covers it. (`logs` is un-ignored in `.gitignore`.)
-- `src/plugins/react/`: `reactState(options)` (`deictic/react`; in `deicticRecommended()` where React is installed), page half only, no tab: what
+- `src/plugins/react/`: `reactState(options)` (`deictic/react`; in `deicticRecommended()` where React is installed), page half only, no tab. Its `placer` (`client.ts`, given to `placeWith` in `setup`) is where an element
+  no file of the project's wrote is from, an icon's `<svg>`: the first component between it and the next element out
+  whose JSX call is in a file of the project's, by the stack React 19 keeps of each JSX call on its fiber in
+  development (`_debugStack`), read off the module's source map with bippy, once per stack and nothing until then.
+  The call may have no place in the map (the React Compiler's `t2 = _jsxDEV(Check, …`): the next on its line, `AHEAD`
+  columns, is the tag's name, a column after its `<`. Checked on Vite only. The rest is what
   React's DevTools would show of an element, which the Task tab asks for (`use('react').snapshot(el)`) and sends as
   `Op.react` (and `also[].react`) while its HTML goes, kept over `away` in `Seen.react`; the server half attaches it as
   `react.json` (`react.N.json`). From the component that wrote it (`ownerOf`) out, `components` (4) of them, each its

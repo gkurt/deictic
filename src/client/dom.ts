@@ -1,12 +1,45 @@
 /** The little the overlay's parts all draw with. */
 import type { Target } from '#src/index.ts';
 
+import { parentOf } from './component.ts';
+
 /** The attribute the transform marks an element with: `file:line:column`. */
 export const ATTRIBUTE = 'data-deictic';
 
+/**
+ * What says the place of an element with no mark of its own, where something can: the react plugin's page half,
+ * which reads it off React's fibers (`placeWith`). It answers at once, so nothing the first time it's asked of a
+ * place it has to read a source map for; the page hears `PLACED` on `window` once it knows.
+ */
+let placer: ((el: Element) => string | null) | undefined;
+export const placeWith = (by: (el: Element) => string | null) => {
+  placer = by;
+};
+export const PLACED = 'deictic:placed';
+
+// The elements found to have a place that isn't their own mark, by it: no selector finds them.
+const found = new Map<string, Set<WeakRef<Element>>>();
+
+/**
+ * An element's mark, `file:line:column`: its own attribute, or for one that no file of the project wrote (an icon's
+ * `<svg>`, a library's `<div>`) the place of the component around it that one did, `<Search />`, where the element
+ * is the outermost that component rendered and something says so (`placeWith`). Nothing is passed to the component
+ * for it.
+ */
+export function markOf(el: Element): string | null {
+  const own = el.getAttribute(ATTRIBUTE);
+  if (own !== null) return own;
+  const mark = placer?.(el) ?? null;
+  if (mark === null) return null;
+  let known = found.get(mark);
+  if (known === undefined) found.set(mark, (known = new Set()));
+  if (![...known].some((ref) => ref.deref() === el)) known.add(new WeakRef(el));
+  return mark;
+}
+
 /** An element's place in the source, as its mark has it, or nothing for one with none. */
 export function targetOf(el: Element): Target | undefined {
-  const at = el.getAttribute(ATTRIBUTE);
+  const at = markOf(el);
   const match = at === null ? null : /^(.*):(\d+):(\d+)$/.exec(at);
   if (match === null) return undefined;
   return { loc: { file: match[1]!, line: Number(match[2]), column: Number(match[3]) }, tag: el.localName };
@@ -14,17 +47,27 @@ export function targetOf(el: Element): Target | undefined {
 
 /** The nearest marked element around `el`, out through shadow roots to their hosts. */
 export function markedAround(el: Element): Element | undefined {
-  for (let at: Element | undefined = el; at !== undefined;) {
-    const marked = at.closest(`[${ATTRIBUTE}]`);
-    if (marked !== null) return marked;
-    const root = at.getRootNode();
-    at = root instanceof ShadowRoot ? root.host : undefined;
-  }
+  for (let at: Element | undefined = el; at !== undefined; at = parentOf(at)) if (markOf(at) !== null) return at;
   return undefined;
 }
 
+/**
+ * Every element on the page with a mark, in the page's order: those with the attribute, and those of a component's
+ * place that were asked about before (pointed at), as only asking finds them.
+ */
+export function placed(mark: string): Element[] {
+  const all = new Set<Element>(document.querySelectorAll(`[${ATTRIBUTE}="${CSS.escape(mark)}"]`));
+  for (const ref of found.get(mark) ?? []) {
+    const el = ref.deref();
+    if (el?.isConnected === true) all.add(el);
+  }
+  return [...all]
+    .filter((el) => markOf(el) === mark)
+    .toSorted((a, b) => ((a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) === 0 ? 1 : -1));
+}
+
 /** Every element on the page from the same place in the source as `el`. */
-export const sameAs = (el: Element) => [...document.querySelectorAll(`[${ATTRIBUTE}="${CSS.escape(el.getAttribute(ATTRIBUTE) ?? '')}"]`)];
+export const sameAs = (el: Element) => placed(markOf(el) ?? '');
 
 export function div(className: string): HTMLDivElement {
   const el = document.createElement('div');

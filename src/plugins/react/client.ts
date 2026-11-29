@@ -6,6 +6,7 @@ import type * as Main from 'bippy';
 import type * as Source from 'bippy/source';
 
 import { componentOf, fiberOf, type Owner, ownerOf, parentOf } from '#src/client/component.ts';
+import { PLACED, placeWith } from '#src/client/dom.ts';
 import { ELEMENT } from '#src/client/webmcp.ts';
 import { defineClientPlugin } from '#src/index.ts';
 
@@ -76,6 +77,57 @@ function placeOf(el: Element, owner: Owner): string | undefined {
   return undefined;
 }
 
+/**
+ * Where the component's tag is written that rendered `el`, for an element no file of the project's wrote (an icon's
+ * `<svg>`): the first component between it and the next element out whose JSX is in a file of the project's. React 19
+ * keeps the stack of each JSX call on its fiber in development (`_debugStack`); its frame is in the code the browser
+ * runs, so the place is read off the source map, once per call site. Nothing until then, and the page is told
+ * (`PLACED`) when it's known.
+ */
+/** How far along a line a JSX call's place in the source map is looked for, in columns. */
+const AHEAD = 120;
+
+function placer(base: string): (el: Element) => string | null {
+  // By the stack as React wrote it: the place, or null for a call that's in no file of the project's.
+  const places = new Map<string, string | null>();
+  const asked = new Set<string>();
+  const read = async (stack: string): Promise<string | null> => {
+    const b = await bippy();
+    const [frame] = b.parseStack(b.formatOwnerStack(stack));
+    if (frame?.fileName === undefined || frame.lineNumber === undefined) return null;
+    const map = await b.getSourceMap(frame.fileName);
+    if (map === null) return null;
+    // The call itself may have no place in the map (the React Compiler's `t2 = _jsxDEV(Check, …`): the next thing on
+    // its line that has is the tag's name, a column after its `<`, which the server allows for.
+    let at: ReturnType<typeof b.getSourceFromSourceMap> = null;
+    const from = frame.columnNumber ?? 0;
+    for (let column = from; at === null && column < from + AHEAD; column++) at = b.getSourceFromSourceMap(map, frame.lineNumber, column);
+    if (at?.fileName === undefined || at.lineNumber === undefined) return null;
+    // A map may name its source from its own folder, as deictic's does: then the module's address has the path.
+    const path = b.normalizeFileName(at.fileName.includes('/') ? at.fileName : frame.fileName);
+    if (path.includes('node_modules') || !path.endsWith(at.fileName.slice(at.fileName.lastIndexOf('/') + 1))) return null;
+    const file = (path.startsWith(base) ? path.slice(base.length) : path).replace(/^(?:\.?\/)+/, '');
+    return `${file}:${at.lineNumber}:${(at.columnNumber ?? 0) + 1}`;
+  };
+  return (el) => {
+    for (let fiber = fiberOf(el)?.return; fiber !== null && fiber !== undefined && typeof fiber.type !== 'string'; fiber = fiber.return) {
+      const stack = (fiber._debugStack as { stack?: unknown } | null | undefined)?.stack;
+      if (typeof stack !== 'string') continue;
+      const place = places.get(stack);
+      if (place !== undefined && place !== null) return place;
+      if (place === null || asked.has(stack)) continue;
+      asked.add(stack);
+      void read(stack)
+        .catch(() => null)
+        .then((found) => {
+          places.set(stack, found);
+          if (found !== null) window.dispatchEvent(new Event(PLACED));
+        });
+    }
+    return null;
+  };
+}
+
 export default defineClientPlugin<never, never, Inspector>({
   name: 'react',
   webmcp: ({ use, find }) => [
@@ -94,7 +146,8 @@ export default defineClientPlugin<never, never, Inspector>({
       },
     },
   ],
-  setup: ({ options }) => {
+  setup: ({ options, base }) => {
+    placeWith(placer(new URL(base, location.href).pathname));
     const { components = 4, mask = [], names = true, renders = true } = (options ?? {}) as ReactOptions;
     // From now, before any task: what rendered before the page started deictic goes uncounted.
     const counted = renders ? countRenders() : undefined;

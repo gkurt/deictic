@@ -8,7 +8,7 @@ import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { Refusal, type Source, type Target, type TextEdit } from '#src/index.ts';
 
 import { ASTRO, parseAstro, type Parsed } from './astro.ts';
-import { isHost, lineStarts, offsetOf, openingsIn, parse } from './locate.ts';
+import { isComponent, isHost, lineStarts, offsetOf, openingsIn, parse } from './locate.ts';
 
 /** A file from the project's root, as an absolute path; refused anywhere the page has no business writing. */
 export function resolveFile(root: string, file: string): string {
@@ -31,7 +31,9 @@ export function readSource(root: string, file: string): string {
 
 /**
  * The target's file and element, as they are on disk now. The element is the one the page's mark names, or else the
- * only one of its tag on that line: the page may count columns in code a plugin before deictic's changed.
+ * only one of its tag on that line: the page may count columns in code a plugin before deictic's changed. Or, for an
+ * element a library wrote, the component's tag there (`<Search />`, where the page has `svg`), at that place or the
+ * last one before it on that line: the page reads its place off a source map, which may have the tag's name, not its `<`.
  */
 export function sourceAt(root: string, target: Target): Source {
   const { file, line, column } = target.loc;
@@ -42,9 +44,20 @@ export function sourceAt(root: string, target: Target): Source {
   const tagged = elements.filter((el) => isHost(el) && el.name.type === 'JSXIdentifier' && el.name.name === target.tag);
   const start = lines[line - 1];
   const onLine = start === undefined ? [] : tagged.filter((el) => el.start >= start && el.start < (lines[line] ?? Infinity));
-  const element = tagged.find((el) => el.start === offset) ?? (onLine.length === 1 ? onLine[0] : undefined);
+  const element =
+    tagged.find((el) => el.start === offset) ??
+    (onLine.length === 1 ? onLine[0] : undefined) ??
+    componentAt(elements, offset, start, lines[line] ?? Infinity);
   if (element === undefined) throw new Refusal(notThere(target, code, lines, onLine.length));
   return { file, code, program, element, read: (other) => readSource(root, other) };
+}
+
+/** The component's tag at `offset`, or else the last one that starts on the line before it: its name is a column on. */
+function componentAt(elements: Source['element'][], offset: number | undefined, start: number | undefined, end: number) {
+  const components = elements.filter(isComponent);
+  const exact = components.find((el) => el.start === offset);
+  if (exact !== undefined || offset === undefined || start === undefined) return exact;
+  return components.findLast((el) => el.start >= start && el.start < end && el.start <= offset);
 }
 
 /** Why the page's element isn't in the file, from what the file has there: it may not have changed at all. */
