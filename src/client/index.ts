@@ -220,6 +220,7 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp, glo
   // What's typed in the popup is the popup's: the page hears a key from in here as one on the host, not in a field,
   // so its own shortcuts (a "/" to search, a "j" to step) would run on a task's words. Ours listen while capturing.
   for (const type of ['keydown', 'keypress', 'keyup'] as const) host.addEventListener(type, (e) => e.stopPropagation());
+  plainClicks(root);
   document.documentElement.append(host);
 
   // Each plugin's API, set up before any panel opens. `use` reads it when asked, so a setup may keep
@@ -956,6 +957,51 @@ function openPanel({
     return holding !== undefined;
   };
   return { close: done, unsaved: () => holding !== undefined, guard };
+}
+
+/**
+ * A Control-click in the overlay is a plain click. A shortcut may hold Control, and a person may still hold the
+ * shortcut's keys when clicking in a panel. macOS makes a Control-click a left `contextmenu` with no `click`, so the
+ * menu is kept from showing and the element gets a `click` with no keys. A browser that sends its own `click` after
+ * the `contextmenu` has that `click` kept from the overlay, so the element hears one click.
+ */
+function plainClicks(root: ShadowRoot): void {
+  let clicked = false;
+  root.addEventListener('pointerdown', () => (clicked = false), true);
+  root.addEventListener(
+    'contextmenu',
+    (e) => {
+      if (!(e instanceof MouseEvent) || e.button !== 0 || !e.ctrlKey || !(e.target instanceof Element)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      clicked = true;
+      const { clientX, clientY, screenX, screenY } = e;
+      e.target.dispatchEvent(
+        new MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+          view: window,
+          detail: 1,
+          clientX,
+          clientY,
+          screenX,
+          screenY,
+        }),
+      );
+    },
+    true,
+  );
+  root.addEventListener(
+    'click',
+    (e) => {
+      if (!clicked || !e.isTrusted) return;
+      clicked = false;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    },
+    true,
+  );
 }
 
 /** Shakes a panel's button, in view: what a press outside does where closing would lose something. A blink where motion is reduced. */

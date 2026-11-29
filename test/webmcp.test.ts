@@ -275,3 +275,34 @@ test.skipIf(browser === undefined)('adds a task about an element as the Task tab
   expect(ops[1]!.op.html).toBeUndefined();
   await page.close();
 });
+
+test.skipIf(browser === undefined)('takes a Control-click in the overlay as one plain click, with no menu', async () => {
+  const page = await pageWith();
+  await page.evaluate(() => {
+    const root = document.querySelector('deictic-overlay')!.shadowRoot!;
+    const button = document.createElement('button');
+    button.id = 'plain';
+    button.textContent = 'Tasks';
+    button.style.cssText = 'position: fixed; left: 300px; top: 300px; width: 80px; height: 30px; z-index: 10';
+    root.appendChild(button);
+    const seen = { clicks: [] as boolean[], menus: 0 };
+    button.addEventListener('click', (e) => seen.clicks.push(e.ctrlKey));
+    document.addEventListener('contextmenu', (e) => void (e.defaultPrevented || seen.menus++));
+    (globalThis as { seen?: typeof seen }).seen = seen;
+  });
+  const seen = () => page.evaluate(() => (globalThis as { seen?: { clicks: boolean[]; menus: number } }).seen!);
+  // Where macOS sends it: a left `contextmenu`, with no `click`.
+  await page.evaluate(() => {
+    const button = document.querySelector('deictic-overlay')!.shadowRoot!.getElementById('plain')!;
+    button.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, composed: true, button: 0, ctrlKey: true }));
+  });
+  expect(await seen()).toEqual({ clicks: [false], menus: 0 });
+  // As the browser sends it here, whichever of the two that is.
+  await page.keyboard.down('Control');
+  await page.mouse.click(340, 315);
+  await page.keyboard.up('Control');
+  const after = await seen();
+  expect(after.clicks).toHaveLength(2);
+  expect(after.menus).toBe(0);
+  await page.close();
+});
