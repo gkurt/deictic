@@ -1,33 +1,33 @@
 core:changelogs:
-  - content: "---\npackages:\n  deictic:\n    type: minor\n---\n\n### An icon, or anything else a library renders, can be picked\n\nWith the react plugin and React 19, pointing at an element none of your files wrote opens on the component of yours that rendered it (`<Search />`), and a class edit goes to that tag. Its place is read off React's fibers and the page's source maps: nothing is passed to your components.\n"
-    filename: library-elements.md
+  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### A component a library's element came from is found when the source map points at the indent\n\nThe Tailwind tab no longer says a line \"has no <button>\" for an element a library wrote when the page's source map puts the element at the start of the line. The tab finds the component's tag that starts the line (`<TogglePrimitive>`) and edits that tag.\n"
+    filename: component-in-indent.md
     v: 0.0.0
-  - content: "---\npackages:\n  deictic:\n    type: minor\n---\n\n### The shadow is on what you point at, and the glow is an option\n\nAn element none of your files wrote (an icon, a library's) has the shadow itself, in place of dashes, while the ring stays on the element around it that the popup opens on. The glow is off unless `deictic({ glow: true })`.\n\n### The caption stays in the window\n\nIt names what's pointed at inside the element by its tag, not its classes, and cuts a long path short.\n"
-    filename: shadow-on-pointed.md
+  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### A Control-click in a panel is a plain click\n\nA shortcut like Control+Shift no longer opens the browser's context menu when you click in a deictic panel with the shortcut's keys still held. On macOS, a Control-click in a panel now acts as a plain click.\n"
+    filename: plain-clicks-in-overlay.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - library-elements.md
-      - shadow-on-pointed.md
+      - component-in-indent.md
+      - plain-clicks-in-overlay.md
     id: npm:deictic
     updated: true
   - id: npm:site
     updated: false
-  - id: npm:example-next
-    updated: false
-  - id: npm:example-slop
+  - id: npm:example-bun
     updated: false
   - id: npm:example-rspack
     updated: false
-  - id: npm:example-bun
-    updated: false
   - id: npm:example-vite
+    updated: false
+  - id: npm:example-next
+    updated: false
+  - id: npm:example-slop
     updated: false
 npm:packages:
   - id: npm:deictic
   - id: npm:site
+  - id: npm:example-bun
+  - id: npm:example-rspack
+  - id: npm:example-vite
   - id: npm:example-next
   - id: npm:example-slop
-  - id: npm:example-rspack
-  - id: npm:example-bun
-  - id: npm:example-vite

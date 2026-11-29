@@ -1,3 +1,13 @@
+## deictic@0.15.1
+
+### A component a library's element came from is found when the source map points at the indent
+
+The Tailwind tab no longer says a line "has no <button>" for an element a library wrote when the page's source map puts the element at the start of the line. The tab finds the component's tag that starts the line (`<TogglePrimitive>`) and edits that tag.
+
+### A Control-click in a panel is a plain click
+
+A shortcut like Control+Shift no longer opens the browser's context menu when you click in a deictic panel with the shortcut's keys still held. On macOS, a Control-click in a panel now acts as a plain click.
+
 ## deictic@0.15.0
 
 ### An icon, or anything else a library renders, can be picked
