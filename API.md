@@ -88,6 +88,7 @@ deictic({
 | `shortcut` | `{ modifiers, button }`: held to point, pressed to open. Alt and the left button by default.                           |
 | `defaults` | For a package that adds deictic with its own plugin: these options give way to the app's.                              |
 | `webmcp`   | The plugins' tools for an agent driving the browser ([WebMCP](#webmcp)): `true`, or `{ write: true }`. Off by default. |
+| `glow`     | A glow around what's lit: the ring, the element's shadow, the line to the popup. Off by default.                       |
 
 A build may have deictic more than once: the app's, and one a package adds with its own plugin, as prosebook's
 integrations add its copy inspector. They become one: every plugin, each name once, and every other option from the
@@ -101,7 +102,8 @@ tab: while its keys are held, the element's caption names that tab.
 While the keys are held the page dims around the element pointed at, which stays lit, with guides from its edges
 across the window. Its caption says what it is: with React in development, the component whose JSX has it, `<Plan>
 <li>`, or the component alone, `<Badge>`, for the only element one writes; otherwise its tag. The popup opens beside it, tied to it by a line, and the page gets its light back once the
-pointer has been out on it a moment. Nothing of it takes the pointer from the page. The element itself has a green
+pointer has been out on it a moment. Nothing of it takes the pointer from the page. What's under the pointer, the element itself or
+something inside it that none of the project's files wrote (a library's, which the caption names after `›`), has a green
 drop shadow too, which follows what it draws (its corners, a picture's shape, the text of one with no background), so
 it's plain which element it is where the light around it could as well be its parent's. It's an animation on the
 element, not a style or an attribute, and is in no screenshot or recording; an element whose children a filter would

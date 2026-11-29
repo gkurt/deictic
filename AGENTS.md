@@ -203,11 +203,12 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   `data-count`): screenshots', recordings' and voice's sections are that, each opening the lightbox. `playMark()` is a
   row's play icon.
 - `src/client/lighting.ts`: what's drawn on the page itself, `spotlight(root)`, a `Lighting`: `point` (what's under
-  the pointer while a shortcut's keys are held; not `glide` where the page scrolled), `hide`, and `hold(element, panel, at?)`
+  the pointer while a shortcut's keys are held; not `glide` where the page scrolled), `hide`, and `hold(element, panel, at?, pointed?)`
   (the popup's element, for as long as it's open, or with `at` a circle of `SPOT` around that point of it: `spotOf`). It dims the page around the element with one shadow (`.veil`, under
-  annotations' marks), and draws a ring, guides from its edges across the window and a caption (`.aim`); what's under
-  the pointer inside the element, where it differs, is dashed (`.inner`). The element itself has a drop shadow
-  (`shade(el)`, in `shade.ts`: `filter: drop-shadow(…)` after its own filter, so it follows what the element draws, as an
+  annotations' marks), and draws a ring, guides from its edges across the window and a caption (`.aim`), which names what's under
+  the pointer inside the element, where it differs, by its tag (`› span`), and is never wider than the window. What's under the pointer
+  (`pointed`, else the element itself) has a drop shadow
+  (`shade(el, glow)`, in `shade.ts`: `filter: drop-shadow(…)` after its own filter, so it follows what the element draws, as an
   animation on it, the Web Animations API, never a style or an attribute, so no observer, snapshot, shot or HTML has it;
   counted per element, read again when its `class` or `style` changes, and `unshaded(task)` runs `dom()`'s drawing
   without it), as the ring, `CLEAR` off, could be its parent's as well. One a filter would move the children of
@@ -216,7 +217,8 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   next, by CSS transitions that only `.glide` turns on. Held, the ring and the line to the popup are SVG strokes (`.lit`,
   followed each frame; `CLEAR` pixels off the element, so a border tried on it shows apart from the ring; the line is
   drawn out with a light along it, CSS, once), with wide faint strokes
-  for a glow and no filter; the veil is `.lifted` once the pointer has been out of the overlay for `LINGER`. Its
+  for a glow and no filter. The glows (the ring's, the shadow's, the edge's, those strokes) are only with `deictic({ glow: true })`
+  (`StartOptions.glow`, `.aim.glow`, `.lit.glow`); the veil is `.lifted` once the pointer has been out of the overlay for `LINGER`. Its
   classes share the root with every plugin's: name a new one that no plugin's styles have (`.chip` and `.stage` are theirs).
 - `src/client/lightbox.ts`: `openLightbox(root, items, { at, from })`, offered to panels as `context.lightbox`: an
   `image`, a `page` (an iframe) or an `audio` item (a player: play, the clip's waveform lit as it plays, seek by
@@ -251,7 +253,7 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   mounts nothing; the body keeps its height meanwhile, and "Reading…" shows only for a slow one), and after an undo or redo it remounts with the model read again. While an element marked
   `data-deictic-modal` is in the root, Esc is that modal's, not the popup's. Pointing goes down through open
   shadow roots (not the overlay's): the target is the nearest marked element around what's under the pointer,
-  out through hosts, and what's under it, where it differs, is dashed and given to the panel as `pointed`
+  out through hosts, and what's under it, where it differs, has the shadow in the element's place and is given to the panel as `pointed`
   (a task names its path and HTML). The wheel, while the keys are held, steps through `stackAt(x, y)`, every marked
   element at the point from the front back (`elementsFromPoint`, each by its nearest marked element, then the marked
   elements around those): up towards the back, down towards the front, the page not scrolled. What it chose (`chosen`)

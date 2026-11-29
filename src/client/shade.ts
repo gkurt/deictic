@@ -8,8 +8,9 @@
  */
 import { reduced } from './dom.ts';
 
-/** A crisp line around what the element draws, twice over as one alone is faint, then a glow. */
-const SHADOW = 'drop-shadow(0 0 1px #12b358) drop-shadow(0 0 1px #12b358) drop-shadow(0 0 5px rgb(18 179 88 / 0.8))';
+/** A crisp line around what the element draws, twice over as one alone is faint, and the glow after it, where it's asked for. */
+const SHADOW = 'drop-shadow(0 0 1px #12b358) drop-shadow(0 0 1px #12b358)';
+const GLOW = 'drop-shadow(0 0 5px rgb(18 179 88 / 0.8))';
 /** How many elements inside one are looked at before it's taken as too big to tell what a filter would move. */
 const LOOKED = 300;
 /** How long the shadow takes to come, in milliseconds. */
@@ -40,7 +41,7 @@ const shaded = new Map<Element, { held: number; on: (fade: boolean) => void; off
  * Shadows an element until what it answers is called, or answers nothing where it can't (`shadeable`). Counted: an
  * element shadowed twice, as pointed at and as the popup's, keeps its shadow until both let go.
  */
-export function shade(el: Element): (() => void) | undefined {
+export function shade(el: Element, glow = false): (() => void) | undefined {
   let entry = shaded.get(el);
   if (entry === undefined) {
     if (!shadeable(el)) return undefined;
@@ -54,7 +55,8 @@ export function shade(el: Element): (() => void) | undefined {
       // After the element's own filter, which an animation of `filter` would otherwise take the place of.
       const own = getComputedStyle(el).filter;
       const from = own === '' ? 'none' : own;
-      const to = from === 'none' ? SHADOW : `${from} ${SHADOW}`;
+      const shadow = glow ? `${SHADOW} ${GLOW}` : SHADOW;
+      const to = from === 'none' ? shadow : `${from} ${shadow}`;
       animation = el.animate([{ filter: from }, { filter: to }], { duration: fade && !reduced() ? FADE : 0, fill: 'both' });
     };
     // Its classes or styles changed (a class tried in the Tailwind tab, which may be a filter): its own filter is

@@ -10,7 +10,7 @@
 import type { Point, Tag, Target } from '#src/index.ts';
 
 import { named } from './component.ts';
-import { div, nameOf, place, reduced } from './dom.ts';
+import { div, place, reduced } from './dom.ts';
 import { shade } from './shade.ts';
 
 /** What's pointed at while a shortcut's keys are held. */
@@ -38,11 +38,11 @@ export interface Lighting {
   point(at: Pointed, glide?: boolean): void;
   hide(): void;
   /** Marks the element the popup (`panel`) is open on, or the spot `at` in it, for as long as it is. Answers what ends it. */
-  hold(element: Element, panel: HTMLElement, at?: Point): () => void;
+  hold(element: Element, panel: HTMLElement, at?: Point, pointed?: Element): () => void;
 }
 
 /**
- * How far from the element its ring is, in pixels: the ring glows, and a border, an outline or a ring tried on the
+ * How far from the element its ring is, in pixels: a border, an outline or a ring tried on the
  * element has to show apart from it.
  */
 export const CLEAR = 8;
@@ -118,18 +118,17 @@ function tetherOf(e: DOMRect, p: DOMRect): { d: string; ends: [number, number][]
   return undefined;
 }
 
-export function spotlight(root: ShadowRoot): Lighting {
+export function spotlight(root: ShadowRoot, glow = false): Lighting {
   // Under the marks a page keeps (annotations'), which are drawn as bright as ever.
   const veil = div('veil');
-  const aim = div('aim');
+  const aim = div(glow ? 'aim glow' : 'aim');
   const ring = div('ring');
   const caption = div('caption');
   ring.append(caption);
   const guides = { left: div('guide gx'), right: div('guide gx'), top: div('guide gy'), bottom: div('guide gy') };
-  const inner = div('inner');
   const edge = div('edge');
   aim.append(...Object.values(guides), edge, ring);
-  root.append(veil, aim, inner);
+  root.append(veil, aim);
 
   let pointing = false;
   let held = false;
@@ -140,7 +139,7 @@ export function spotlight(root: ShadowRoot): Lighting {
     // Not at once: a press hides what's pointed at and holds the same element in one go, whose shadow then stays.
     const { end } = shadowed ?? {};
     queueMicrotask(() => end?.());
-    shadowed = el === undefined ? undefined : { el, end: shade(el) };
+    shadowed = el === undefined ? undefined : { el, end: shade(el, glow) };
     edge.hidden = shadowed?.end !== undefined;
   };
   let said = '';
@@ -167,16 +166,17 @@ export function spotlight(root: ShadowRoot): Lighting {
       aim.classList.toggle('glide', glide && aim.classList.contains('shown'));
       place(ring, r);
       ring.style.borderRadius = `${radius}px`;
-      shadow(el);
-      if (shadowed?.end === undefined) edgeOn(edge, el, box);
+      // The shadow is on what's under the pointer, which the ring's element may only be around: an element no file
+      // of the project wrote (a library's) is picked by the nearest one that a file did.
+      const picked = pointed ?? el;
+      shadow(picked);
+      if (shadowed?.end === undefined) edgeOn(edge, picked, picked === el ? box : picked.getBoundingClientRect());
       guides.left.style.translate = `${r.left}px`;
       guides.right.style.translate = `${r.right - 1}px`;
       guides.top.style.translate = `0 ${r.top}px`;
       guides.bottom.style.translate = `0 ${r.bottom - 1}px`;
       // The popup's element keeps the light while it's open: another pointed at then has the ring alone.
       if (!held) light(r, radius, glide);
-      inner.classList.toggle('shown', pointed !== undefined);
-      if (pointed !== undefined) place(inner, pointed.getBoundingClientRect());
 
       // What it is, where it's from, how big, how many share its place, what's pointed at in it, and the tab a
       // plugin's own shortcut opens.
@@ -184,7 +184,8 @@ export function spotlight(root: ShadowRoot): Lighting {
         `${Math.round(box.width)}×${Math.round(box.height)}`,
         ...(count > 1 ? [`×${count}`] : []),
         ...(depth === undefined ? [] : [`↕ ${depth.at}/${depth.of}`]),
-        ...(pointed === undefined ? [] : [`› ${nameOf(pointed)}`]),
+        // Its tag alone: its classes, with Tailwind, are longer than the window.
+        ...(pointed === undefined ? [] : [`› ${pointed.localName}${pointed.id === '' ? '' : `#${pointed.id}`}`]),
       ];
       // By the component that wrote it, where the page says which: its name alone for its only element, and with
       // the tag for one of several.
@@ -207,7 +208,7 @@ export function spotlight(root: ShadowRoot): Lighting {
             return own;
           }),
           ...(texts.inside === '' ? [] : [part('dim', texts.inside)]),
-          part('', texts.from),
+          part('from', texts.from),
           ...dim.map((text) => part('dim', text)),
           ...(names.length === 0 ? [] : [part('opens', texts.opens)]),
         );
@@ -220,20 +221,21 @@ export function spotlight(root: ShadowRoot): Lighting {
     hide() {
       pointing = false;
       aim.classList.remove('shown');
-      inner.classList.remove('shown');
       shadow(undefined);
       dark();
     },
-    hold(element, panel, at) {
+    hold(element, panel, at, pointed) {
       held = true;
-      const lit = div('lit');
+      const lit = div(glow ? 'lit glow' : 'lit');
       lit.innerHTML = LIT;
       root.append(lit);
       const rects = [...lit.querySelectorAll('rect')];
       const paths = [...lit.querySelectorAll('path')];
       const dots = [...lit.querySelectorAll('circle')];
       // The element's own shadow, or else the edge of its box, where it's the element that's lit and not a spot of it.
-      const unshade = at === undefined ? shade(element) : undefined;
+      // On what was pointed at inside it, as while pointing.
+      const picked = pointed?.isConnected === true ? pointed : element;
+      const unshade = at === undefined ? shade(picked, glow) : undefined;
       const edge = at === undefined && unshade === undefined ? div('edge') : undefined;
       if (edge !== undefined) lit.append(edge);
       // A ring that leaves the element as the popup opens on it, once.
@@ -270,7 +272,7 @@ export function spotlight(root: ShadowRoot): Lighting {
           pulse.style.borderRadius = `${radius}px`;
         }
         first = false;
-        if (edge !== undefined) edgeOn(edge, element, box);
+        if (edge !== undefined) edgeOn(edge, picked, picked === element ? box : picked.getBoundingClientRect());
         for (const rect of rects) {
           for (const [name, value] of Object.entries({ x: e.left, y: e.top, width: e.width, height: e.height, rx: radius }))
             rect.setAttribute(name, String(value));

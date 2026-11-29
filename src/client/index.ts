@@ -49,6 +49,8 @@ export interface StartOptions {
   server?: Standalone;
   /** The plugins' tools for an agent driving the browser, through WebMCP, where the page has it (`webmcp.ts`). */
   webmcp?: WebMcpOptions;
+  /** A glow around what's lit (`lighting.ts`). */
+  glow?: boolean;
 }
 
 /** A request to the endpoints, by its URL: to the dev server, or to what stands in for it. */
@@ -178,7 +180,7 @@ export function lightboxIn(container: Element, items: LightboxItem[], { at }: { 
 }
 
 /** Starts the overlay, once per page: the client module runs again when a module importing it is replaced. */
-export function start({ base, shortcut: own, plugins: given, server, webmcp }: StartOptions): void {
+export function start({ base, shortcut: own, plugins: given, server, webmcp, glow = false }: StartOptions): void {
   const page = globalThis as { [STARTED]?: true };
   if (page[STARTED] === true) return;
   page[STARTED] = true;
@@ -189,7 +191,7 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp }: S
   style.textContent = STYLE;
   root.append(style);
   tooltips(root);
-  const lighting = spotlight(root);
+  const lighting = spotlight(root, glow);
   const kept = tray();
   // A tool has the page to pick a point on (`pick`): what's under the pointer is lit as while the keys are held.
   let picking = false;
@@ -755,7 +757,7 @@ function openPanel({
   if (pinned) panel.classList.add('pinned');
   const release = pinned ? undefined : keepInView(panel, body, head, element, spot);
   // Its element, or the spot in it, lit for as long as it's open.
-  const unmark = lighting?.hold(element, panel, spot);
+  const unmark = lighting?.hold(element, panel, spot, pointed);
   if (!pinned) window.dispatchEvent(new CustomEvent<PopupOpened>(POPUP_OPENED, { detail: { element, tab: first.plugin.name } }));
 
   let cleanup: (() => void) | void;

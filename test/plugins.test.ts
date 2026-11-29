@@ -162,3 +162,8 @@ test("reports deictic's problems to the plugins that hear of them, once each, an
     console.warn = warn;
   }
 });
+
+test('the page has the glow only where it is asked for', () => {
+  expect(clientModule([], '/')).not.toContain('glow');
+  expect(clientModule([], '/', undefined, { glow: true, webmcp: true })).toContain(', glow: true, webmcp: {} });');
+});

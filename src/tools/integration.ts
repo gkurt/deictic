@@ -37,6 +37,8 @@ export interface DeicticOptions {
    * `{ write: true }` for those that change the project's files or the board too. Off by default.
    */
   webmcp?: boolean | { write?: boolean };
+  /** A glow around what's lit: the ring, the element's own shadow, the line to the popup. Off by default. */
+  glow?: boolean;
 }
 
 /** What the page's overlay is started with, besides its plugins. */
@@ -44,6 +46,7 @@ export interface ClientExtras {
   /** A module of the page's that answers its requests where no dev server does: a `standalone` build's. */
   server?: string;
   webmcp?: DeicticOptions['webmcp'];
+  glow?: boolean;
 }
 
 /**
@@ -78,18 +81,25 @@ export function prepare(options: DeicticOptions): {
   plugins: ServerPlugin[];
   shortcut: Shortcut | false | undefined;
   webmcp: DeicticOptions['webmcp'];
+  glow: boolean | undefined;
 } {
   const plugins = options.plugins ?? [];
   checkPlugins(plugins, options.shortcut);
-  return { plugins, shortcut: options.shortcut, webmcp: options.webmcp };
+  return { plugins, shortcut: options.shortcut, webmcp: options.webmcp, glow: options.glow };
 }
 
 /**
  * The client module: the overlay, started with deictic's own shortcut and each plugin that has a half
  * in the page, with its shortcut, checked; with `server`, a module of the page's that answers its requests
- * where no dev server does; and with `webmcp`, the plugins' tools offered to an agent in the browser.
+ * where no dev server does; with `webmcp`, the plugins' tools offered to an agent in the browser; with `glow`, what's
+ * lit glowing.
  */
-export const clientModule = (plugins: ServerPlugin[], base: string, own?: Shortcut | false, { server, webmcp }: ClientExtras = {}) => {
+export const clientModule = (
+  plugins: ServerPlugin[],
+  base: string,
+  own?: Shortcut | false,
+  { server, webmcp, glow }: ClientExtras = {},
+) => {
   const mcp = webmcp === undefined || webmcp === false ? '' : `, webmcp: ${JSON.stringify(webmcp === true ? {} : webmcp)}`;
   const [shortcut, ...shortcuts] = checkShortcuts([{ name: OWN, shortcut: ownShortcut(own) }, ...plugins]);
   const paged = plugins.flatMap((p, i) =>
@@ -100,7 +110,7 @@ export const clientModule = (plugins: ServerPlugin[], base: string, own?: Shortc
     ...paged.map((p, i) => `import p${i} from ${JSON.stringify(p.client)};`),
     ...(server === undefined ? [] : [`import server from ${JSON.stringify(server)};`]),
     // Its shortcut and options as JSON, where it has them: `JSON.stringify` leaves out what's undefined.
-    `start({ base: ${JSON.stringify(base)}, shortcut: ${JSON.stringify(shortcut) ?? 'undefined'}, plugins: [${paged.map((p, i) => `{ plugin: p${i}, ...${JSON.stringify(p.rest)} }`).join(', ')}]${server === undefined ? '' : ', server'}${mcp} });`,
+    `start({ base: ${JSON.stringify(base)}, shortcut: ${JSON.stringify(shortcut) ?? 'undefined'}, plugins: [${paged.map((p, i) => `{ plugin: p${i}, ...${JSON.stringify(p.rest)} }`).join(', ')}]${server === undefined ? '' : ', server'}${glow === true ? ', glow: true' : ''}${mcp} });`,
   ].join('\n');
 };
 
@@ -114,9 +124,9 @@ export function writeClient(
   plugins: ServerPlugin[],
   base: string,
   own?: Shortcut | false,
-  webmcp?: DeicticOptions['webmcp'],
+  extras: Omit<ClientExtras, 'server'> = {},
 ): string {
-  const code = `// Written by deictic as the dev server starts: it starts the overlay in the page.\n${clientModule(plugins, base, own, { webmcp })}\n`;
+  const code = `// Written by deictic as the dev server starts: it starts the overlay in the page.\n${clientModule(plugins, base, own, extras)}\n`;
   // Its own package: an ES module that runs for its effect. An app whose package.json says
   // `"sideEffects": false` would otherwise have webpack drop the import, which is only for its effect.
   const manifest = `${JSON.stringify({ private: true, type: 'module', sideEffects: true }, null, 2)}\n`;

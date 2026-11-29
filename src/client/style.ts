@@ -17,16 +17,6 @@ export const STYLE = `
 }
 /* The host takes no room in the page: everything in it is fixed, so nothing of deictic's moves or scrolls it. */
 :host(deictic-overlay) { display: contents; }
-/* What's under the pointer inside the lit element, where that differs. */
-.inner {
-  position: fixed;
-  display: none;
-  z-index: 2147483646;
-  pointer-events: none;
-  box-sizing: border-box;
-  outline: 1px dashed var(--deictic-accent);
-}
-.inner.shown { display: block; }
 /* Glass, over a page that's dimmed around what it's about. */
 .panel {
   --deictic-line: rgb(255 255 255 / 0.14);
@@ -133,17 +123,21 @@ export const STYLE = `
   position: absolute;
   box-sizing: border-box;
   border: 1.5px solid var(--deictic-accent);
-  box-shadow: 0 0 0 4px rgb(18 179 88 / 0.14), 0 0 32px rgb(18 179 88 / 0.5), inset 0 0 24px rgb(18 179 88 / 0.1);
 }
-/* The element's own edge, a glow on its box, for one that can't have a shadow of its own (shade.ts). */
+/* The glow is asked for (the glow option): the ring's, the edge's, the held ring's and its line's. */
+.aim.glow .ring { box-shadow: 0 0 0 4px rgb(18 179 88 / 0.14), 0 0 32px rgb(18 179 88 / 0.5), inset 0 0 24px rgb(18 179 88 / 0.1); }
+.aim.glow .edge { box-shadow: 0 0 0 1.5px var(--deictic-accent), 0 0 8px 1px rgb(18 179 88 / 0.6); }
+.lit.glow .edge { box-shadow: 0 0 0 1px rgb(18 179 88 / 0.5), 0 0 8px 1px rgb(18 179 88 / 0.45); }
+.lit:not(.glow) .halo { display: none; }
+/* The element's own edge, a line on its box, for one that can't have a shadow of its own (shade.ts). */
 .edge[hidden] { display: none; }
 .edge {
   position: absolute;
   box-sizing: border-box;
-  box-shadow: 0 0 0 1.5px var(--deictic-accent), 0 0 8px 1px rgb(18 179 88 / 0.6);
+  box-shadow: 0 0 0 1.5px var(--deictic-accent);
 }
 /* Fainter under the popup: an outline or a ring tried on the element shows through it. */
-.lit .edge { box-shadow: 0 0 0 1px rgb(18 179 88 / 0.5), 0 0 8px 1px rgb(18 179 88 / 0.45); }
+.lit .edge { box-shadow: 0 0 0 1px rgb(18 179 88 / 0.5); }
 /* From the element's edges across the window: what it lines up with, anywhere on the page. */
 .guide { position: absolute; left: 0; top: 0; opacity: 0.35; }
 .guide.gx { width: 1px; height: 100%; background: linear-gradient(transparent, var(--deictic-accent) 20% 80%, transparent); }
@@ -164,7 +158,12 @@ export const STYLE = `
   background: rgb(24 24 27 / 0.86);
   backdrop-filter: blur(12px) saturate(1.6);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  /* Never wider than the window, which it's then moved into: the file's path is what's cut. */
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
 }
+.caption > * { flex: none; }
+.caption .from { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .caption.below { top: calc(100% + 8px); bottom: auto; }
 .caption .tag { padding: 0 8px; border-radius: 999px; font-weight: 600; color: var(--deictic-on-accent); background: var(--deictic-accent); }
 .caption .dim { color: var(--deictic-muted); }
