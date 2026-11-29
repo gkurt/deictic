@@ -1,12 +1,39 @@
 /** The little the overlay's parts all draw with. */
 import type { Target } from '#src/index.ts';
 
+import { fiberOf, parentOf } from './component.ts';
+
 /** The attribute the transform marks an element with: `file:line:column`. */
 export const ATTRIBUTE = 'data-deictic';
 
+/** The prop the transform marks a component's tag with, which React keeps on the component's fiber. */
+export const AT = 'data-deictic-at';
+
+// The elements found to have a component's mark, by it: no selector finds one whose component didn't pass the prop on.
+const found = new Map<string, Set<WeakRef<Element>>>();
+
+/**
+ * An element's mark, `file:line:column`: its own attribute, or for one that no file of the project wrote (an icon's
+ * `<svg>`, a library's `<div>`) the mark of the component around it that one did, `<Search />`, where the element is
+ * the outermost that component rendered. React only: read off the fibers between the element and the next element out.
+ */
+export function markOf(el: Element): string | null {
+  const own = el.getAttribute(ATTRIBUTE);
+  if (own !== null) return own;
+  for (let fiber = fiberOf(el)?.return; fiber !== null && fiber !== undefined && typeof fiber.type !== 'string'; fiber = fiber.return) {
+    const mark = (fiber.memoizedProps as Record<string, unknown> | null | undefined)?.[AT];
+    if (typeof mark !== 'string') continue;
+    let known = found.get(mark);
+    if (known === undefined) found.set(mark, (known = new Set()));
+    if (![...known].some((ref) => ref.deref() === el)) known.add(new WeakRef(el));
+    return mark;
+  }
+  return null;
+}
+
 /** An element's place in the source, as its mark has it, or nothing for one with none. */
 export function targetOf(el: Element): Target | undefined {
-  const at = el.getAttribute(ATTRIBUTE);
+  const at = markOf(el);
   const match = at === null ? null : /^(.*):(\d+):(\d+)$/.exec(at);
   if (match === null) return undefined;
   return { loc: { file: match[1]!, line: Number(match[2]), column: Number(match[3]) }, tag: el.localName };
@@ -14,17 +41,28 @@ export function targetOf(el: Element): Target | undefined {
 
 /** The nearest marked element around `el`, out through shadow roots to their hosts. */
 export function markedAround(el: Element): Element | undefined {
-  for (let at: Element | undefined = el; at !== undefined;) {
-    const marked = at.closest(`[${ATTRIBUTE}]`);
-    if (marked !== null) return marked;
-    const root = at.getRootNode();
-    at = root instanceof ShadowRoot ? root.host : undefined;
-  }
+  for (let at: Element | undefined = el; at !== undefined; at = parentOf(at)) if (markOf(at) !== null) return at;
   return undefined;
 }
 
+/**
+ * Every element on the page with a mark, in the page's order: those with the attribute, and those of a component's
+ * mark that the component passed on to its element, or that were pointed at before.
+ */
+export function placed(mark: string): Element[] {
+  const escaped = CSS.escape(mark);
+  const all = new Set<Element>(document.querySelectorAll(`[${ATTRIBUTE}="${escaped}"], [${AT}="${escaped}"]`));
+  for (const ref of found.get(mark) ?? []) {
+    const el = ref.deref();
+    if (el?.isConnected === true) all.add(el);
+  }
+  return [...all]
+    .filter((el) => markOf(el) === mark)
+    .toSorted((a, b) => ((a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) === 0 ? 1 : -1));
+}
+
 /** Every element on the page from the same place in the source as `el`. */
-export const sameAs = (el: Element) => [...document.querySelectorAll(`[${ATTRIBUTE}="${CSS.escape(el.getAttribute(ATTRIBUTE) ?? '')}"]`)];
+export const sameAs = (el: Element) => placed(markOf(el) ?? '');
 
 export function div(className: string): HTMLDivElement {
   const el = document.createElement('div');

@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { locate } from '#src/tools/locate.ts';
 
-test('marks host elements with where their tag starts, and leaves components alone', () => {
+test('marks host elements with where their tag starts, and components with a prop of another name', () => {
   const code = [
     'export function App() {',
     '  return (',
@@ -18,7 +18,7 @@ test('marks host elements with where their tag starts, and leaves components alo
       'export function App() {',
       '  return (',
       '    <main data-deictic="src/App.tsx:3:5">',
-      '      <Card title="x" />',
+      '      <Card title="x" data-deictic-at="src/App.tsx:4:7" />',
       '      <h1 data-deictic="src/App.tsx:5:7" className="a">Hi</h1>',
       '    </main>',
       '  );',
@@ -33,13 +33,21 @@ test("maps back to the file, named from the module's own folder", () => {
 
 test('appends after the code, and leaves a module with nothing to mark or that does not parse', () => {
   expect(locate('const a = <b />;', 'x.tsx', '\nimport "c";')?.code).toBe('const a = <b data-deictic="x.tsx:1:11" />;\nimport "c";');
-  expect(locate('const a = <B />;', 'x.tsx')).toBeUndefined();
+  expect(locate('const a = <></>;', 'x.tsx')).toBeUndefined();
   expect(locate('const a = <b>;', 'x.tsx')).toBeUndefined();
 });
 
-test('keeps a mark the source already has, and skips member and namespaced tags', () => {
+test('keeps a mark the source already has, and skips fragments and namespaced tags', () => {
   expect(locate('<div data-deictic="kept" />', 'x.jsx')).toBeUndefined();
-  expect(locate('<>{<motion.div />}{<svg:rect />}</>', 'x.jsx')).toBeUndefined();
+  expect(locate('<B data-deictic-at="kept" />', 'x.jsx')).toBeUndefined();
+  expect(locate('<>{<Fragment key="a" />}{<React.Fragment />}{<svg:rect />}</>', 'x.jsx')).toBeUndefined();
+});
+
+test("marks a component's tag last, after what's spread into it, and a member's too", () => {
+  expect(locate('<B {...props} />', 'x.jsx')?.code).toBe('<B {...props} data-deictic-at="x.jsx:1:1" />');
+  expect(locate('<B a="1">x</B>', 'x.jsx')?.code).toBe('<B a="1" data-deictic-at="x.jsx:1:1">x</B>');
+  expect(locate('<motion.div/>', 'x.jsx')?.code).toBe('<motion.div data-deictic-at="x.jsx:1:1"/>');
+  expect(locate('<List<Item> items={a} />', 'x.tsx')?.code).toBe('<List<Item> items={a} data-deictic-at="x.tsx:1:1" />');
 });
 
 test('counts columns in UTF-16, as the browser and the parser do', () => {
