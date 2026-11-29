@@ -1,3 +1,17 @@
+## deictic@0.15.0
+
+### An icon, or anything else a library renders, can be picked
+
+With the react plugin and React 19, pointing at an element none of your files wrote opens on the component of yours that rendered it (`<Search />`), and a class edit goes to that tag. Its place is read off React's fibers and the page's source maps: nothing is passed to your components.
+
+### The shadow is on what you point at, and the glow is an option
+
+An element none of your files wrote (an icon, a library's) has the shadow itself, in place of dashes, while the ring stays on the element around it that the popup opens on. The glow is off unless `deictic({ glow: true })`.
+
+### The caption stays in the window
+
+It names what's pointed at inside the element by its tag, not its classes, and cuts a long path short.
+
 ## deictic@0.14.0
 
 ### A task's screenshot and HTML snapshot are of the element as it was pressed, where the page took it away before the task was added

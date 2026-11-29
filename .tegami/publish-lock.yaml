@@ -1,29 +1,25 @@
 core:changelogs:
-  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### A task's screenshot and HTML snapshot are of the element as it was pressed, where the page took it away before the task was added\n\nA hover card that closed while you typed is still in the shot.\n"
-    filename: frozen-shot-of-gone-element.md
+  - content: "---\npackages:\n  deictic:\n    type: minor\n---\n\n### An icon, or anything else a library renders, can be picked\n\nWith the react plugin and React 19, pointing at an element none of your files wrote opens on the component of yours that rendered it (`<Search />`), and a class edit goes to that tag. Its place is read off React's fibers and the page's source maps: nothing is passed to your components.\n"
+    filename: library-elements.md
     v: 0.0.0
-  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### The element pointed at, and the popup's, has a green drop shadow of its own shape, so it's plain which element it is\n"
-    filename: element-edge.md
-    v: 0.0.0
-  - content: "---\npackages:\n  deictic:\n    type: minor\n---\n\n### The wheel steps through the elements at the pointer while the shortcut's keys are held\n\nUp towards the back (what's behind the frontmost element, and the elements around each), down towards the front. A press opens the popup on the one it chose.\n"
-    filename: wheel-through-elements.md
+  - content: "---\npackages:\n  deictic:\n    type: minor\n---\n\n### The shadow is on what you point at, and the glow is an option\n\nAn element none of your files wrote (an icon, a library's) has the shadow itself, in place of dashes, while the ring stays on the element around it that the popup opens on. The glow is off unless `deictic({ glow: true })`.\n\n### The caption stays in the window\n\nIt names what's pointed at inside the element by its tag, not its classes, and cuts a long path short.\n"
+    filename: shadow-on-pointed.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - frozen-shot-of-gone-element.md
-      - element-edge.md
-      - wheel-through-elements.md
+      - library-elements.md
+      - shadow-on-pointed.md
     id: npm:deictic
     updated: true
   - id: npm:site
     updated: false
   - id: npm:example-next
     updated: false
-  - id: npm:example-bun
-    updated: false
   - id: npm:example-slop
     updated: false
   - id: npm:example-rspack
+    updated: false
+  - id: npm:example-bun
     updated: false
   - id: npm:example-vite
     updated: false
@@ -31,7 +27,7 @@ npm:packages:
   - id: npm:deictic
   - id: npm:site
   - id: npm:example-next
-  - id: npm:example-bun
   - id: npm:example-slop
   - id: npm:example-rspack
+  - id: npm:example-bun
   - id: npm:example-vite
