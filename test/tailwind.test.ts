@@ -123,3 +123,11 @@ test("edits a component's classes, for an element a library wrote", () => {
   expect(() => sourceAt(p.root, { ...target, loc: { ...target.loc, column: 9 } })).toThrow(Refusal);
   expect(() => sourceAt(p.root, { ...target, loc: { ...target.loc, line: 2 } })).toThrow(Refusal);
 });
+
+test("finds a component's tag where the source map puts the place in the line's indent", () => {
+  const p = project({ 'App.tsx': `const a = (\n    <Toggle className="p-2">\n      <Dot />\n    </Toggle>\n);` });
+  const target = { loc: { file: 'App.tsx', line: 2, column: 1 }, tag: 'button' };
+  expect(sourceAt(p.root, target).element.start).toBe(16);
+  expect(sourceAt(p.root, { ...target, loc: { ...target.loc, column: 4 } }).element.start).toBe(16);
+  expect(() => sourceAt(p.root, { ...target, loc: { ...target.loc, line: 1 } })).toThrow(Refusal);
+});
