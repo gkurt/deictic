@@ -578,11 +578,6 @@ The types in `deictic`'s index document each part.
 - A transform that runs before the framework's own adds `data-deictic="src/App.tsx:12:5"` to every host element
   (`div`, `button`) in `.jsx`, `.tsx` and `.js` modules and in `.astro` components. So it works for any framework
   that compiles JSX, server components too, and points at the element's own tag, not the component around it.
-- A component's tag (`<Search />`, `<motion.div>`, not a fragment) gets the same place as a prop,
-  `data-deictic-at`. With React, an element that none of your files wrote (an icon's `<svg>`, a library's `<div>`) is
-  then picked as the component of yours that rendered it, read off React's fibers, and a class edit goes to that tag.
-  An element of your own keeps its own place, however its component is used. A component that spreads its props onto
-  its element puts the attribute in the DOM, where it does nothing.
 - Its endpoints are on the dev server's own origin, `/__deictic/*`, and take writes only as same-origin JSON, so no
   other site can make them and no token reaches the page.
 - Every change goes into one history in `.deictic/history.json`. The popup's undo and redo walk the part of it that

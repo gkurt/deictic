@@ -2,7 +2,7 @@
  * Which element a task is about, where one place in the source renders several (a list's items, a `map`): the mark
  * alone finds the first of them, so a task keeps its place among them and its text, and is found again by those.
  */
-import { placed } from '#src/client/dom.ts';
+import { ATTRIBUTE } from '#src/client/dom.ts';
 
 import type { Task, Which } from './index.ts';
 
@@ -23,7 +23,7 @@ export function whichOf(el: Element, alike: Element[], said: Element = el): Whic
  */
 export function elementOf(task: Pick<Task, 'which'> & { place?: string }): Element | null {
   if (task.place === undefined) return null;
-  const alike = placed(task.place);
+  const alike = [...document.querySelectorAll(`[${ATTRIBUTE}="${CSS.escape(task.place)}"]`)];
   const { which } = task;
   if (which === undefined || alike.length <= 1) return alike[0] ?? null;
   const at = alike[which.nth - 1];

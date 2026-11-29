@@ -11,7 +11,7 @@
  * in the marked element under it or the nearest to it.
  */
 import { chainOf } from '#src/client/component.ts';
-import { placed, sameAs, toolButton } from '#src/client/dom.ts';
+import { sameAs, toolButton } from '#src/client/dom.ts';
 import { defineClientPlugin, type Target } from '#src/index.ts';
 
 import { type About, atOf, attachedOf, COMPOSER_STYLE, composerIn, type Draft, element, onPage, type Seen } from './composer.ts';
@@ -363,7 +363,7 @@ export default defineClientPlugin<Model, Op>({
       const kept = back.state as Kept;
       // Each element where this page has it, and as the page that had it said it where not.
       const about = kept.about.map(({ target, own: mine, seen }) => {
-        const el = mine ? context.element : placed(atOf(target))[0];
+        const el = mine ? context.element : (document.querySelector(`[data-deictic="${CSS.escape(atOf(target))}"]`) ?? undefined);
         return { target, own: mine, seen, ...(el === undefined ? {} : { el }) };
       });
       const draft: Draft = { text: kept.text, html: kept.html, about, ...(kept.shot === undefined ? {} : { shot: kept.shot }) };

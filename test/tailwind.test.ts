@@ -107,15 +107,3 @@ test("refuses a class holding the attribute's own quote", () => {
 test('says what changed', () => {
   expect(plugin.describe!({ classes: 'p-4 ring' }, { editable: true, classes: 'p-2 ring' })).toBe('+p-4 -p-2');
 });
-
-test("edits a component's classes, for an element a library wrote", () => {
-  const p = project({ 'App.tsx': `const a = <Search className="size-4" />;` });
-  // The page's tag is the element's, the file's the component's: found by the place alone.
-  const target = { loc: { file: 'App.tsx', line: 1, column: 11 }, tag: 'svg' };
-  const source = sourceAt(p.root, target);
-  expect(read(source, target)).toEqual({ editable: true, classes: 'size-4' });
-  const edits = apply(source, target, { classes: 'size-5' });
-  if (!Array.isArray(edits)) throw new Error('tailwind answers text edits');
-  expect(applyEdits(source, edits).get('App.tsx')).toBe(`const a = <Search className="size-5" />;`);
-  expect(() => sourceAt(p.root, { ...target, loc: { ...target.loc, column: 12 } })).toThrow(Refusal);
-});

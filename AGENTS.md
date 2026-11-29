@@ -76,12 +76,7 @@ must stay small and dependency-free, and the tools, which run beside the bundler
 - `src/tools/locate.ts`: the transform. Marks host elements (lowercase JSX tags) with
   `data-deictic="file:line:column"`, where the opening tag's `<` is, in UTF-16 columns from 1, in `.jsx`, `.tsx`
   and plain `.js` modules (`JSX`; `parse` reads JSX in `.js`, and a module with no `<tag` in it isn't parsed).
-  Must see the source as written, so integrations run it first. `lineStarts`, `position`, `offsetOf`. A component's
-  tag (`isComponent`: `<Search />`, `<motion.div>`, never a `Fragment`, which React lets have no such prop) is marked
-  too, in a JSX module only (`marked`'s `components`), with the prop `data-deictic-at` (`AT`), written last so nothing
-  spread into it takes its place: the page reads it off React's fibers (`markOf`, in `client/dom.ts`) for an element
-  no file of the project's wrote. `sourceAt` takes a component's tag at the very place where no element of the
-  target's tag is there, as the page has the element's tag (`svg`) and the file the component's.
+  Must see the source as written, so integrations run it first. `lineStarts`, `position`, `offsetOf`.
 - `src/tools/source.ts`: `sourceAt`, a target's file parsed (a JSX module, or an `.astro` component, whose `program`
   is its frontmatter's) and its opening tag found by offset and tag, or else the only one of its tag on that line (the page may count columns in code a plugin changed before deictic's), or a `Refusal` saying what the line has; `resolveFile`, which refuses anything
   outside the root or under `node_modules`; `applyEdits`, the edits as each file's new text (a file that isn't there made where every edit to it is at 0, as a locale's first translation is).
@@ -174,12 +169,7 @@ must stay small and dependency-free, and the tools, which run beside the bundler
   under the owner's fiber, to `LOOKED`), kept per element; `tell` writes it, `<Plan> <li>`, `<Badge>` or `<li>`. The
   caption, the popup's bar, a pin's card and tasks' element chips all say an element this way.
 - `src/client/dom.ts`: `div`, `place`, `nameOf`, `reduced`, the little the overlay's parts all draw with, the mark
-  (`ATTRIBUTE`, `targetOf`, `sameAs`: a plugin's page half reads them from here, not from the overlay; `markOf(el)`
-  is an element's mark, its own attribute or, for one a library wrote, the `AT` prop of the first component's fiber
-  between it and the next element out, so only the outermost element a marked component rendered has it;
-  `markedAround` goes out by `markOf`; `placed(mark)` is every element of a mark, by either attribute and, where the
-  component didn't pass the prop on, those pointed at before, as no selector finds them: never query
-  `[data-deictic=…]` yourself),
+  (`ATTRIBUTE`, `targetOf`, `sameAs`: a plugin's page half reads them from here, not from the overlay),
   `toolButton(strokes, name, keys, run)`, a tool panel's icon button (`MOD` is Control, or Meta on a Mac), and
   `controlFor(within, e, loose)`, the control a key is for by its `aria-keyshortcuts`.
 - `src/client/tools.ts`: `toolPanel(root, { spotAt, aim })`, the tool panel (`.tool-panel`; "panel" alone is a tab's

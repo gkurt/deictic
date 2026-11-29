@@ -10,7 +10,7 @@
 import type { ClientContext, ClientPlugin, Point, Problem, Target, WebContext, WebElement, WebTool } from '#src/index.ts';
 
 import { chainOf, named, tell } from './component.ts';
-import { ATTRIBUTE, markedAround, placed, sameAs, targetOf } from './dom.ts';
+import { ATTRIBUTE, markedAround, sameAs, targetOf } from './dom.ts';
 
 export interface WebMcpOptions {
   /** Offers the tools that change the project's files or the board too (`write`): off by default. */
@@ -81,7 +81,7 @@ export function findElement(element: unknown, nth: unknown = 1): Element {
   const n = typeof nth === 'number' && Number.isInteger(nth) && nth >= 1 ? nth : 1;
   const given = element.trim();
   if (MARK.test(given)) {
-    const all = placed(given);
+    const all = document.querySelectorAll(`[${ATTRIBUTE}="${CSS.escape(given)}"]`);
     const found = all[n - 1];
     if (found !== undefined) return found;
     throw new Error(
