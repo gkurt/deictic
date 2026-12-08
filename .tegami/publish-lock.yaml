@@ -1,33 +1,29 @@
 core:changelogs:
-  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### A component a library's element came from is found when the source map points at the indent\n\nThe Tailwind tab no longer says a line \"has no <button>\" for an element a library wrote when the page's source map puts the element at the start of the line. The tab finds the component's tag that starts the line (`<TogglePrimitive>`) and edits that tag.\n"
-    filename: component-in-indent.md
-    v: 0.0.0
-  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### A Control-click in a panel is a plain click\n\nA shortcut like Control+Shift no longer opens the browser's context menu when you click in a deictic panel with the shortcut's keys still held. On macOS, a Control-click in a panel now acts as a plain click.\n"
-    filename: plain-clicks-in-overlay.md
+  - content: "---\npackages:\n  deictic:\n    type: minor\n---\n\n### Alt-drag a box to leave a task about part of the page\n\nHold Alt and drag a box over part of the page: the nearest element that holds all of it lights as you drag, and letting go opens the Task tab on it with the box lit. The task says the box (`deictic.area`, `x,y,width,height` from the element's top left), its screenshot outlines it, and its pin sits on it. Let go of Alt first, or press Esc, to drop it. A plugin's page half says its tab takes such an area with `areas: true`; the tab gets it as `context.at`, with a `width` and `height`.\n"
+    filename: drag-an-area.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - component-in-indent.md
-      - plain-clicks-in-overlay.md
+      - drag-an-area.md
     id: npm:deictic
     updated: true
-  - id: npm:site
+  - id: npm:example-slop
     updated: false
   - id: npm:example-bun
+    updated: false
+  - id: npm:site
+    updated: false
+  - id: npm:example-next
     updated: false
   - id: npm:example-rspack
     updated: false
   - id: npm:example-vite
-    updated: false
-  - id: npm:example-next
-    updated: false
-  - id: npm:example-slop
     updated: false
 npm:packages:
   - id: npm:deictic
-  - id: npm:site
+  - id: npm:example-slop
   - id: npm:example-bun
+  - id: npm:site
+  - id: npm:example-next
   - id: npm:example-rspack
   - id: npm:example-vite
-  - id: npm:example-next
-  - id: npm:example-slop
