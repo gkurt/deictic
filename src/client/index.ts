@@ -93,6 +93,8 @@ const STILL = 6;
 /** How much of the wheel is a step, in pixels (a mouse's notch is 100; a trackpad sends many small ones), and the least time between two, in ms. */
 const NOTCH = 50;
 const STEP = 60;
+/** How long the keys count as held, in ms, on a pointer's word alone, while the page can't hear them let go. */
+const DEAF = 1500;
 
 function icon(path: string, width = 2): string {
   return `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -480,8 +482,14 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp, glo
     );
     litLast = { element: el, ...(hit?.pointed === undefined ? {} : { pointed: hit.pointed }), when: Date.now() };
   };
+  // The keys are let go where the page can't hear it while another window has the focus, or a frame in the page
+  // does: only the pointer's events say they were held, and with the pointer still nothing says they're let go.
+  const deaf = () => !document.hasFocus() || document.activeElement instanceof HTMLIFrameElement;
+  let stale: ReturnType<typeof setTimeout> | undefined;
   const update = (e: MouseEvent | KeyboardEvent) => {
     held = heldBy(e);
+    clearTimeout(stale);
+    if (held.length > 0 && !(e instanceof KeyboardEvent) && deaf()) stale = setTimeout(hide, DEAF);
     if (held.length === 0) chosen = undefined;
     // Let go of the keys before the button, or Esc: the area is dropped, which is the way out of one.
     if (held.length === 0 || (e instanceof KeyboardEvent && e.key === 'Escape')) drags.drop();

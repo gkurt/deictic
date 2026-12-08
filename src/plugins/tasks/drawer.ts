@@ -170,10 +170,24 @@ export function drawerOf(context: ClientContext): TasksDrawer {
     const on = task.page === undefined || task.page === location.pathname ? '' : ` on ${task.page}`;
     return `${task.tag === undefined ? 'an element' : `<${task.tag}>`}${on}`;
   };
+  // What the pointer is on that lights its task's element: a row taken away under it (the list drawn again as the
+  // store reads) hears no pointerleave, and would leave the element lit for good.
+  let lighting: HTMLElement | undefined;
+  const unlit = () => {
+    if (lighting === undefined || lighting.isConnected) return;
+    lighting = undefined;
+    context.light();
+  };
   /** Lights a task's element on the page while the pointer is on what stands for it here. */
   const lights = (on: HTMLElement, task: () => Listed) => {
-    on.addEventListener('pointerenter', () => context.light(elementOf(task()) ?? undefined));
-    on.addEventListener('pointerleave', () => context.light());
+    on.addEventListener('pointerenter', () => {
+      lighting = on;
+      context.light(elementOf(task()) ?? undefined);
+    });
+    on.addEventListener('pointerleave', () => {
+      if (lighting === on) lighting = undefined;
+      context.light();
+    });
   };
   const rowOf = (task: Listed) => {
     const row = element('button', { type: 'button', className: `task-row${store.unread(task) ? ' unread' : ''}` });
@@ -222,6 +236,7 @@ export function drawerOf(context: ClientContext): TasksDrawer {
     const news = ended.filter(store.unread).length;
     finishedCount.textContent = `${ended.length} finished${news === 0 ? '' : `, ${news} unread`}`;
     finishedRows.replaceChildren(...ended.map(rowOf), putAway);
+    unlit();
   };
   store.subscribe(draw);
   context.drawer.add(section, { first: true });
