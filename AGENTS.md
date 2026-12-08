@@ -206,7 +206,7 @@ value)`, `list`, `remove`, `subscribe`), in session storage (`deictic:tray`), so
   last section empties). `show(view, { title, closed })`
   opens an item in the sections' place, under a head with a way back, and answers what closes it; Esc is the item's
   while the focus is in the drawer or no popup is open (never a `data-deictic-modal`'s). `.drawer-fold`, in its corner,
-  folds it to `.drawer-pill` (`deictic:drawer` in `localStorage`, open again by the pill or an item shown), which
+  folds it to `.drawer-pill`, closing the item that's open (`deictic:drawer` in `localStorage`, open again by the pill or an item shown), which
   counts the shown sections' `data-unread`, or their `data-count` where nothing's unread. `trayed(context, plugin,
 title, row)` is a section of a plugin's tray items, a row each that opens it and a × that removes it (and its
   `data-count`): screenshots', recordings' and voice's sections are that, each opening the lightbox. `playMark()` is a

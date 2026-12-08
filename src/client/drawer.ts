@@ -82,7 +82,14 @@ export function drawerIn(root: ShadowRoot, { crowded }: DrawerOptions): OwnDrawe
     }
   };
   drawer.classList.toggle('folded', folded);
-  fold.addEventListener('click', () => foldTo(true));
+  fold.addEventListener('click', () => {
+    foldTo(true);
+    // Folded, the open item can't be seen, yet it would keep the pill up, and its plugin's marks on the page (a
+    // task's outline), with no way to close it: it goes. So does the focus, which the hidden button would keep.
+    fold.blur();
+    close();
+    show();
+  });
   pill.addEventListener('click', () => foldTo(false));
   /** What the pill says: how much the sections shown have, or how much of it is unread, in the overlay's green. */
   const counted = () => {
