@@ -123,6 +123,7 @@ function announce(model: Model, op: Op, target: Target, shots: string[]): void {
 export default defineClientPlugin<Model, Op>({
   name: 'tasks',
   label: 'Task',
+  areas: true,
   // Its tool in the tool panel, after the others': what takes what they made. Picked, the next press on the page
   // opens the tab on that spot.
   setup: (context) => {

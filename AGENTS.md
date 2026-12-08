@@ -29,7 +29,7 @@ must stay small and dependency-free, and the tools, which run beside the bundler
 
 - `src/index.ts`: the plugin API, every part optional but `name`. `ServerPlugin` (`client`, `clientOptions` → the page's `context.options`, `shortcut`,
   `needs`, `packages`, `setup` → its API, `routes`, `read`, `apply` → `TextEdit[]` or `Done`, `undo`, `redo`,
-  `describe`; any of them may be async) and `ClientPlugin` (`label`, `setup` → its API, `mount`), tied by
+  `describe`; any of them may be async) and `ClientPlugin` (`label`, `areas`, `setup` → its API, `mount`), tied by
   `name`, sharing a `Model` and an `Op`. `ServerContext`/`ClientContext` carry `use(name)`, another
   plugin's API on the same side, typed through the `ServerApis`/`ClientApis` interfaces plugins merge
   into; the page's also `root` (the overlay's shadow root), `request(route)` to the plugin's routes,
@@ -267,7 +267,13 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   element at the point from the front back (`elementsFromPoint`, each by its nearest marked element, then the marked
   elements around those): up towards the back, down towards the front, the page not scrolled. What it chose (`chosen`)
   is what's pointed at and pressed (`aimedAt`, with nothing `pointed` inside it; the caption says `↕ 2/5`) until the
-  pointer is `STILL` pixels from there or the keys are let go. On an element that's not on the page (back from `away`, where the page moved on or
+  pointer is `STILL` pixels from there or the keys are let go. A press with the keys held that moves `DRAG` pixels is an
+  area dragged out (`src/client/drag.ts`, `areaDrags`: a `.dragged-area` box, the page's pointer moves kept from it):
+  `holding(area, stackAt(middle))` (the smallest marked element whose box has all of it, else the one with the most of
+  it) is lit as it goes, and letting go opens the popup on it with the area as `at` (`areaIn`: a `Point` with `width`
+  and `height`, none where it's `WHOLE` of the element), its press's `click` swallowed (`dragged`). deictic's own
+  shortcut opens it at a tab with `areas: true` (tasks) where the one used last isn't; keys let go first, or Esc, drop
+  it. `spotOf` lights an area as its box. On an element that's not on the page (back from `away`, where the page moved on or
   another loaded) it opens in the middle, nothing lit, its bar saying `not on this page`. The popup is
   glass, its tabs pills, the tag in its bar; `keepInView` puts it to the element's right or left where there's room
   (`APART` from it, level with its top, as tall as the window lets it be), else below or above.
@@ -431,7 +437,8 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   the user's own `labels`; the source isn't sent. What the attached files don't say is labels numbered from 1
   (`attachedLabels`): `screenshot.N.position` and `.size` for the Nth PNG attached, where it's a shot of the element
   (it has a `box`; the window's, from the tool panel, has none), `.note.M` for a note drawn on it, `note.M` on the page, `point` (`x,y` from the
-  element's top left, for a task about a spot: `Op.point`, read back as `Task.point`),
+  element's top left, for a task about a spot: `Op.point`, read back as `Task.point`), `area` (`x,y,width,height`, for
+  one about an area dragged out: `Op.point` with a size, its pin outlining it and its shot too),
   `recording.N.replay` for the Nth recording, `dropped.N` and `pointed` (the path; its HTML is in `element.html`, or `pointed.html` without
   it). Control characters become spaces and a value is cut at 256. `deictic task` prints them. A task added before has them
   after a `---` in its text, which `deictic task` prints as it is and an edit keeps. `deictic.source` is the chain it rendered through, out from its own
@@ -530,7 +537,7 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   as the task goes (`shooting`): on while nothing is attached, or as it was last pressed (`wanted`; taking the last
   shot out turns it off). It's of the task's first element (of the page, with none on it), sent first, and only it
   has the task's elements outlined (`outlined`, each in green dashes `ROOM` off it, the others where the page has
-  them, moved by as much as the shot has the first off; or a circle of `SPOT` around the task's spot; drawn on and
+  them, moved by as much as the shot has the first off; or a circle of `SPOT` around the task's spot, or a box around its area; drawn on and
   kept again with `screenshots.upload`), which
   the op says (`outlined`), not the text. `Op.screenshots` is a list, each with its `box` where it's of the element
   and its `marks` where it was drawn on.

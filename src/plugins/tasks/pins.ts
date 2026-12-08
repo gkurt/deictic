@@ -111,7 +111,7 @@ export interface Pins {
 
 interface Pin {
   place: string;
-  /** The spot in the element it's on, for a task about one: the pin is there, and has no outline. */
+  /** The spot in the element it's on, for a task about one: the pin is there, and has no outline; or the area, outlined. */
   at?: Point;
   el: Element;
   box: HTMLElement;
@@ -156,7 +156,7 @@ export function pinsIn(context: ClientContext): Pins {
   const fill = (pin: Pin, list: Placed[]) => {
     const state = ALONG.find((s) => list.some((t) => t.state === s)) ?? 'ready';
     pin.tasks = list;
-    pin.box.className = `pin ${state}${pin.at === undefined ? '' : ' spot'}${list.some(store.unread) ? ' unread' : ''}`;
+    pin.box.className = `pin ${state}${pin.at === undefined || pin.at.width !== undefined ? '' : ' spot'}${list.some(store.unread) ? ' unread' : ''}`;
     pin.count.textContent = String(list.length);
     const [, file = '', line = ''] = /^(.*):(\d+):\d+$/.exec(pin.place) ?? [];
     const tag = tell(named(pin.el));
@@ -184,7 +184,9 @@ export function pinsIn(context: ClientContext): Pins {
     const keyOf = (t: Placed) => {
       const el = elementOf(t);
       const of = el === null ? t.place : `${t.place}#${sameAs(el).indexOf(el)}`;
-      return t.point === undefined ? of : `${of}@${t.point.x},${t.point.y}`;
+      return t.point === undefined
+        ? of
+        : `${of}@${[t.point.x, t.point.y, t.point.width, t.point.height].filter((n) => n !== undefined).join()}`;
     };
     const byPlace = new Map<string, Placed[]>();
     for (const t of tasks) byPlace.set(keyOf(t), [...(byPlace.get(keyOf(t)) ?? []), t]);
@@ -218,19 +220,22 @@ export function pinsIn(context: ClientContext): Pins {
     for (const pin of pins.values()) {
       if (!pin.el.isConnected && look && pin.tasks[0] !== undefined) pin.el = elementOf(pin.tasks[0]) ?? pin.el;
       const whole = pin.el.getBoundingClientRect();
-      // A spot's is a box of no size at the spot: nothing to outline, and the badge's point is on it.
-      const r = pin.at === undefined ? whole : new DOMRect(whole.left + pin.at.x, whole.top + pin.at.y, 0, 0);
+      // A spot's is a box of no size at the spot: nothing to outline, and the badge's point is on it. An area's is
+      // the area, outlined as an element is.
+      const spot = pin.at !== undefined && pin.at.width === undefined;
+      const r =
+        pin.at === undefined ? whole : new DOMRect(whole.left + pin.at.x, whole.top + pin.at.y, pin.at.width ?? 0, pin.at.height ?? 0);
       const seen =
         pin.el.isConnected && whole.width > 0 && whole.height > 0 && r.bottom > 0 && r.top < height && r.right > 0 && r.left < width;
       pin.box.hidden = !seen;
       if (!seen) continue;
       place(pin.box, r);
       // On the top right corner, or the badge's point on the spot, and in the window where that isn't.
-      const out = pin.at === undefined ? OUT : 0;
+      const out = spot ? 0 : OUT;
       const x = Math.max(EDGE, Math.min(r.right - out, width - EDGE - pin.badge.offsetWidth));
       const y = Math.max(EDGE, Math.min(r.top - BADGE + out, height - EDGE - BADGE));
       // From the box's padding edge, which is inside its border, where it has one.
-      const edge = pin.at === undefined ? 1 : 0;
+      const edge = spot ? 0 : 1;
       Object.assign(pin.badge.style, { left: `${x - r.left - edge}px`, top: `${y - r.top - edge}px` });
       // Its card opens toward the middle of the window.
       pin.box.classList.toggle('left', x > width / 2);

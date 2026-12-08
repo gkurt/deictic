@@ -190,10 +190,15 @@ export const definePlugin = <Model, Op, Record = unknown, Api = unknown>(
   plugin: ServerPlugin<Model, Op, Record, Api>,
 ): ServerPlugin<Model, Op, Record, Api> => plugin;
 
-/** Where something is in an element, in CSS pixels from its top left. */
+/**
+ * Where something is in an element, in CSS pixels from its top left: a spot, or with `width` and `height` an area
+ * from there (dragged out while a shortcut's keys are held).
+ */
 export interface Point {
   x: number;
   y: number;
+  width?: number;
+  height?: number;
 }
 
 /** A spot on the page: a marked element, and a point in it (or beside it, for the nearest to a point no marked element is under). */
@@ -351,7 +356,10 @@ export interface PanelContext<Model, Op> extends ClientContext {
    * dependency's, or in an open shadow root, as the popup's own on a page that shows it (`popupIn`).
    */
   pointed?: Element;
-  /** The spot in `element` the popup was opened on, where it was (the tool panel's task tool), not the element as a whole. */
+  /**
+   * The spot in `element` the popup was opened on (the tool panel's task tool), or the area dragged out on the page
+   * (with a size), where it was, not the element as a whole: the element is then the nearest marked one that holds it.
+   */
   at?: Point;
   /** Every element on the page from the same place in the source, the clicked one among them: the rows of a list. */
   elements: Element[];
@@ -463,6 +471,11 @@ export interface ClientPlugin<Model = unknown, Op = unknown, Api = unknown> {
   name: string;
   /** Shown over the element while its shortcut's keys are held, and atop the panel. */
   label?: string;
+  /**
+   * Its tab is about an area of an element as well as the whole (`PanelContext.at`, with a size): an area dragged out
+   * with deictic's own shortcut opens the popup here, wherever it was left, as one with this plugin's own shortcut does.
+   */
+  areas?: boolean;
   /**
    * Runs once, as the page starts, before any panel opens (a recording starts here). Answers the
    * plugin's API to the others in the page, at once: one that needs time keeps its promises inside it.

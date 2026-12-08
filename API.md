@@ -114,6 +114,12 @@ behind the frontmost one, and the elements around each), down towards the front 
 (`↕ 2/5`), a press opens the popup on that one, and moving the pointer on goes back to what's under it. The page
 doesn't scroll meanwhile.
 
+Drag with the keys held to box part of the page: the nearest marked element that holds the whole box is lit as you
+drag, and letting go opens the popup on it, lit around the box, which its tab gets as `context.at` with a `width` and
+`height`. A box that's most of the element is the element. With deictic's own shortcut it opens at a tab that takes an
+area (`areas: true` on the page half: the Task tab) where the one used last doesn't; let go of the keys first, or press
+Esc, and it opens nothing.
+
 The tasks are on the page, too. While the keys are held, and while the Task tab is open, every element with a task
 still to do has a pin on its corner: how many, in the colour of the furthest along, with a dot where one has
 something unread. A pin under the pointer reads its tasks, and a click opens them in the drawer.
@@ -225,7 +231,9 @@ own beside them. What the attached files don't say is numbered from 1: `deictic.
 are where the element is in the first PNG attached, where that's a shot taken of it, and `.note.1` a note drawn on
 it; `deictic.note.1` is a note drawn on the page; `deictic.recording.1.replay` is where the first recording plays back; `deictic.pointed` is the path to
 what was pointed at inside the element; `deictic.dropped.1` is something attached that wasn't kept any more.
-`deictic.point` is the spot a task about a point is on, `x,y` in CSS pixels from the element's top left.
+`deictic.point` is the spot a task about a point is on, `x,y` in CSS pixels from the element's top left, and
+`deictic.area` the box a task dragged out is about, `x,y,width,height` the same way; a screenshot taken as the task
+went has it circled or outlined, and its pin is there.
 Where one line renders several elements (`deictic.count`), `deictic.nth` is which of them, from 1 in the page's
 order, and `deictic.text` its text: the pins find it by its text, then by its place among them.
 `deictic.also.1` is the next element a task about several is about, as `src/Nav.tsx:4:7 <a>`, its HTML attached as
@@ -547,8 +555,11 @@ export default defineClientPlugin<Model, Op>({
 - `pressed(context, element)` on the page half hears a shortcut's press on a marked element as it goes down, before
   the page's own handlers and before the popup takes the pointer and the focus: screenshots keeps the page as it is
   then. Keep it quick: the press waits on it.
+- `areas: true` on the page half says its tab is about an area of an element as well as the whole: a box dragged out
+  with deictic's own shortcut opens there rather than at a tab used last that isn't (`context.at` has a `width` and
+  `height` then).
 - `context.open(plugin, element, at?)` opens the popup on another element, or on a point in it (`at`, in CSS pixels
-  from its top left, which the panel then gets as `context.at`). Not while the open one holds something `unsaved`:
+  from its top left, which the panel then gets as `context.at`; with a `width` and `height`, an area from there). Not while the open one holds something `unsaved`:
   its button shakes, and it answers false.
 - A panel's `apply(op, on)` sends an op on another element than the popup's, where the op is about that one: tasks
   sends a task on the first element attached.

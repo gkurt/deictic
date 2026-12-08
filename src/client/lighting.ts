@@ -62,9 +62,13 @@ const grown = (r: DOMRect) => new DOMRect(r.left - CLEAR, r.top - CLEAR, r.width
 /** How far around a spot its light reaches, in pixels: a circle that shows what's under the point. */
 const SPOT = 16;
 
-/** A spot in an element, as the box its light fills. */
+/** How round an area's light is, in pixels: a box, not a spot. */
+const CORNER = 4;
+
+/** A spot or an area in an element, as the box its light fills. */
 export function spotOf(element: Element, at: Point): DOMRect {
   const r = element.getBoundingClientRect();
+  if (at.width !== undefined && at.height !== undefined) return new DOMRect(r.left + at.x, r.top + at.y, at.width, at.height);
   return new DOMRect(r.left + at.x - SPOT, r.top + at.y - SPOT, 2 * SPOT, 2 * SPOT);
 }
 
@@ -263,7 +267,7 @@ export function spotlight(root: ShadowRoot, glow = false): Lighting {
         lit.classList.toggle('shown', on);
         // An element that's not on the page has nothing to light: the page stays as it is.
         if (!on) return veil.classList.remove('shown');
-        const radius = at === undefined ? radiusOf(element, e) : SPOT;
+        const radius = at === undefined ? radiusOf(element, e) : at.width === undefined ? SPOT : CORNER;
         if (first) light(e, radius, true);
         else place(veil, e);
         veil.style.borderRadius = `${radius}px`;

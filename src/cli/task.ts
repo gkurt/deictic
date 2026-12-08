@@ -51,6 +51,13 @@ export function run(id: string, values: { out?: string }): void {
       (v) =>
         `About the spot at x,y ${v} in that element (CSS px from its top left): a screenshot taken as the task was added has it circled`,
     ],
+    [
+      'deictic.area',
+      (v) => {
+        const [x, y, width, height] = v.split(',');
+        return `About the area at x,y ${x},${y}, ${width}x${height} in that element (CSS px from its top left), dragged out on the page: a screenshot taken as the task was added has it outlined`;
+      },
+    ],
     // A task added before shots were numbered had its one shot's place here.
     ['deictic.position', (v) => `In the screenshot at x,y ${v}, ${label('deictic.size') ?? '?'} (CSS px)`],
   ];

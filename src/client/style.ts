@@ -109,6 +109,16 @@ export const STYLE = `
 /* A moment late: Alt is pressed for much else, and a page that dimmed with every press would flicker. */
 .veil.shown { opacity: 1; visibility: visible; transition: opacity 0.3s 0.08s; }
 .veil.shown.lifted { opacity: 0; transition: opacity 0.6s; }
+/* An area dragged out with the keys held (index.ts): the popup opens on what holds it. */
+.dragged-area {
+  position: fixed;
+  z-index: 2147483646;
+  box-sizing: border-box;
+  pointer-events: none;
+  border: 1.5px dashed var(--deictic-accent);
+  border-radius: 4px;
+  background: rgb(18 179 88 / 0.08);
+}
 .aim {
   position: fixed;
   inset: 0;

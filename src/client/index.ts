@@ -37,6 +37,7 @@ import {
   sameAs,
   targetOf,
 } from './dom.ts';
+import { areaDrags, areaIn, holding } from './drag.ts';
 import { drawerIn } from './drawer.ts';
 import { openLightbox } from './lightbox.ts';
 import { CLEAR, type Lighting, spotlight, spotOf } from './lighting.ts';
@@ -426,6 +427,8 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp, glo
   };
   const show = (glide: boolean) => {
     frame = 0;
+    const area = drags.area();
+    if (area !== undefined) return showArea(area, glide);
     // On something of ours that takes the pointer (a task's pin, the tool panel): the light stays where it was, as
     // the pointer is on its way to a press there, not to another element.
     if (pointer !== undefined && !picking && held.length > 0 && document.elementFromPoint(pointer.x, pointer.y) === host) {
@@ -480,6 +483,8 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp, glo
   const update = (e: MouseEvent | KeyboardEvent) => {
     held = heldBy(e);
     if (held.length === 0) chosen = undefined;
+    // Let go of the keys before the button, or Esc: the area is dropped, which is the way out of one.
+    if (held.length === 0 || (e instanceof KeyboardEvent && e.key === 'Escape')) drags.drop();
     if (held.length === 0 && !picking) return hide();
     tools.point(held.length > 0);
     drawer.point(held.length > 0);
@@ -492,6 +497,8 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp, glo
     (e) => {
       pointer = { x: e.clientX, y: e.clientY };
       if (chosenAt(e.clientX, e.clientY) === undefined) chosen = undefined;
+      // The page's own handlers don't hear a drag that's ours.
+      if (drags.area() !== undefined) e.stopPropagation();
       update(e);
     },
     { capture: true, passive: true },
@@ -540,6 +547,16 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp, glo
   );
   let press = {};
   let opened: object | undefined;
+  /** Tells each plugin of a press on an element (`pressed`). */
+  const pressOn = (el: Element) => {
+    for (const { plugin } of given) {
+      try {
+        plugin.pressed?.(contextOf(plugin.name), el);
+      } catch (e) {
+        report(failed(plugin.name, 'keep what the page showed as it was pressed', e));
+      }
+    }
+  };
   // The page as it is under the press, for whoever keeps it (`pressed`): before the page's own handlers, which may
   // close what was open, and before the popup takes the pointer and the focus.
   window.addEventListener(
@@ -547,31 +564,62 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp, glo
     (e) => {
       if (e.composedPath().includes(host) || pressedBy(e) === undefined) return;
       const hit = aimedAt(e.clientX, e.clientY);
-      if (hit === undefined) return;
-      for (const { plugin } of given) {
-        try {
-          plugin.pressed?.(contextOf(plugin.name), hit.el);
-        } catch (e) {
-          report(failed(plugin.name, 'keep what the page showed as it was pressed', e));
-        }
-      }
+      if (hit !== undefined) pressOn(hit.el);
     },
     true,
   );
-  // Alt-click on a link would otherwise download it, and on a field focus it.
+  // Alt-click on a link would otherwise download it, and on a field focus it; a drag would select the page's text,
+  // wherever it starts.
   window.addEventListener(
     'mousedown',
     (e) => {
       press = {};
       if (e.composedPath().includes(host)) return;
-      if (pressedBy(e) !== undefined && aimedAt(e.clientX, e.clientY) !== undefined) e.preventDefault();
+      if (pressedBy(e) !== undefined) e.preventDefault();
     },
     true,
   );
+
+  // A press with the keys held that moves is an area dragged out: the popup opens on the nearest marked element
+  // that holds it, with the area as its `at`, as the task tool's spot is.
+  const drags = areaDrags({
+    root,
+    by: (e) => pressedBy(e),
+    moved: () => {
+      if (frame === 0) frame = requestAnimationFrame(() => show(true));
+    },
+    done: (area, by) => {
+      // Its press's `click` opens nothing.
+      dragged = press;
+      const el = area === undefined ? undefined : holding(area, stackAt(area.left + area.width / 2, area.top + area.height / 2));
+      const target = el === undefined ? undefined : targetOf(el);
+      // Still open with something unsaved, its button shook at the press.
+      if (area === undefined || el === undefined || target === undefined || panel?.unsaved() === true) return hide();
+      pressOn(el);
+      // deictic's own opens at the tab used last, unless that has no use for an area and another has.
+      const tab = by.tab();
+      const at = by.named || tab.plugin.areas === true ? tab : (tabs.find((t) => t.plugin.areas === true) ?? tab);
+      openTab(at, el, target, undefined, undefined, areaIn(el, area));
+    },
+  });
+  // The press that dragged.
+  let dragged: object | undefined;
+  /** While an area is dragged out: it, and what holds it lit. */
+  const showArea = (area: DOMRect, glide: boolean) => {
+    const el = holding(area, stackAt(area.left + area.width / 2, area.top + area.height / 2));
+    const target = el === undefined ? undefined : targetOf(el);
+    if (el === undefined || target === undefined) return lighting.hide();
+    lighting.point({ el, target, names: [], count: sameAs(el).length }, glide);
+  };
   // A press ends in `click`, `auxclick` or `contextmenu` by its button, and a right one in two of
   // them, in an order that varies by platform; on macOS Control-click is a left `contextmenu`. Each
   // is kept from the page, and the first opens the panel.
   const pressed = (e: MouseEvent) => {
+    if (dragged === press) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     if (e.composedPath().includes(host)) return;
     const found = pressedBy(e);
     const hit = found === undefined ? undefined : aimedAt(e.clientX, e.clientY);

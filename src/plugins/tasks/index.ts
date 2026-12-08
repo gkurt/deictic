@@ -98,7 +98,7 @@ export interface Task {
   link?: string;
   /** What was attached to it but not kept by the time it was sent, so it went without: `a screenshot`. */
   dropped?: string;
-  /** The spot in the element it's about, where it's about one: CSS pixels from the element's top left. */
+  /** The spot or area in the element it's about, where it's about one: CSS pixels from the element's top left. */
   point?: Point;
   /** Which of the elements from its place it's about, where the page had more than one. */
   which?: Which;
@@ -212,8 +212,9 @@ export interface Op {
   page: string;
   viewport: { width: number; height: number };
   /**
-   * The spot it's about, where it was added on one (the tool panel's task tool) and not on the element as a whole:
-   * CSS pixels from the element's top left, and outside its box where the element is only the nearest to the spot.
+   * The spot it's about, where it was added on one (the tool panel's task tool), or the area (with a size, dragged out
+   * on the page), and not the element as a whole: CSS pixels from the element's top left, and outside its box where
+   * the element is only the nearest to the spot.
    */
   point?: Point;
   /**
@@ -342,6 +343,8 @@ const PROBLEM = 'deictic.problem';
 const FILE = 'deictic.file';
 /** `x,y`: the spot in the element a task is about, in CSS pixels from the element's top left. */
 const POINT = 'deictic.point';
+/** `x,y,width,height`: the area in the element a task is about, dragged out on the page, as `deictic.point` is. */
+const AREA = 'deictic.area';
 /** Which of several elements from one place it's about: `deictic.nth` from 1, `deictic.text` its text. */
 const NTH = 'deictic.nth';
 const TEXT = 'deictic.text';
@@ -453,8 +456,7 @@ export function tasks(options: TasksOptions = {}) {
     const to = taskLink(page, message.id);
     const missing = Object.entries(message.labels).flatMap(([key, value]) => (/^deictic\.dropped\.\d+$/.test(key) ? [value] : []));
     const dropped = missing.length === 0 ? undefined : listOf(missing);
-    const [, x, y] = /^(-?\d+),(-?\d+)$/.exec(message.labels[POINT] ?? '') ?? [];
-    const point = x === undefined || y === undefined ? undefined : { x: Number(x), y: Number(y) };
+    const point = pointOf(message.labels);
     const nth = Number(message.labels[NTH]);
     const said = message.labels[TEXT];
     const which = Number.isInteger(nth) && nth > 0 ? { nth, ...(said === undefined ? {} : { text: said }) } : undefined;
@@ -961,7 +963,7 @@ function labelsOf(source: Source | Refusal, target: Target, op: Op): Record<stri
     ...(source instanceof Refusal ? {} : { 'deictic.line': clip(lineOf(source), LABEL) }),
     ...page,
     'deictic.count': String(op.count),
-    ...(op.point === undefined ? {} : { [POINT]: `${Math.round(op.point.x)},${Math.round(op.point.y)}` }),
+    ...(op.point === undefined ? {} : labelOf(op.point)),
     ...(op.which === undefined ? {} : { [NTH]: String(op.which.nth) }),
     ...(op.which?.text === undefined ? {} : { [TEXT]: clip(op.which.text, LABEL) }),
     ...sourceOf(op.chain ?? []),
@@ -1051,3 +1053,19 @@ async function asked<T>(ask: () => Promise<T>): Promise<T> {
 }
 
 export default tasks;
+
+/** A task's spot or area as its label: `deictic.area` for one with a size, else `deictic.point`. */
+function labelOf({ x, y, width, height }: Point): Record<string, string> {
+  const at = `${Math.round(x)},${Math.round(y)}`;
+  if (width === undefined || height === undefined) return { [POINT]: at };
+  return { [AREA]: `${at},${Math.round(width)},${Math.round(height)}` };
+}
+
+/** A task's spot or area, read back from its labels. */
+function pointOf(labels: Record<string, string>): Point | undefined {
+  const [, ax, ay, width, height] = /^(-?\d+),(-?\d+),(\d+),(\d+)$/.exec(labels[AREA] ?? '') ?? [];
+  if (ax !== undefined && ay !== undefined && width !== undefined && height !== undefined)
+    return { x: Number(ax), y: Number(ay), width: Number(width), height: Number(height) };
+  const [, x, y] = /^(-?\d+),(-?\d+)$/.exec(labels[POINT] ?? '') ?? [];
+  return x === undefined || y === undefined ? undefined : { x: Number(x), y: Number(y) };
+}

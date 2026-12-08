@@ -164,6 +164,17 @@ test('says what was pointed at inside the element, where nothing marked it', asy
   expect(attachments).toEqual([expect.objectContaining({ name: 'pointed.html', size: pointed.html.length })]);
 });
 
+test('says the area it is about, dragged out on the page, and reads it back', async () => {
+  const { post, target } = setup('area');
+  const point = { x: 10.4, y: 20, width: 120.6, height: 48 };
+  const { json } = await post<{ model: Model }>('apply', { plugin: 'tasks', target, op: { ...op, point } });
+  const task = json.model.tasks.at(-1)!;
+  expect(task.point).toEqual({ x: 10, y: 20, width: 121, height: 48 });
+  const { message } = await team.thread(task.id);
+  expect(message.labels['deictic.area']).toBe('10,20,121,48');
+  expect(message.labels['deictic.point']).toBeUndefined();
+});
+
 test('says which of several elements from one place it is about, and lists it as that one', async () => {
   const { post, get, target } = setup('which');
   const which = { nth: 4, text: 'AI' };

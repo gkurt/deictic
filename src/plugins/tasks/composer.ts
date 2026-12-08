@@ -713,7 +713,10 @@ export function composerIn(context: ClientContext, options: ComposerOptions): Co
       return [{ x: r.left + off.x, y: r.top + off.y, width: r.width, height: r.height }];
     });
     const spot = of && about[0]?.own === true ? options.at : undefined;
-    const circled = spot === undefined ? undefined : { x: now.box.x + spot.x, y: now.box.y + spot.y };
+    // An area is outlined as an element is, a spot circled.
+    if (spot?.width !== undefined && spot.height !== undefined)
+      boxes.unshift({ x: now.box.x + spot.x, y: now.box.y + spot.y, width: spot.width, height: spot.height });
+    const circled = spot === undefined || spot.width !== undefined ? undefined : { x: now.box.x + spot.x, y: now.box.y + spot.y };
     if (boxes.length === 0 && circled === undefined) return [{ id: now.id, url: now.url }, ...kept];
     try {
       const { id, url } = await shots.upload(await outlined(now.url, now.size, boxes, circled), now);
