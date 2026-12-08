@@ -1,29 +1,33 @@
 core:changelogs:
-  - content: "---\npackages:\n  deictic:\n    type: minor\n---\n\n### Alt-drag a box to leave a task about part of the page\n\nHold Alt and drag a box over part of the page: the nearest element that holds all of it lights as you drag, and letting go opens the Task tab on it with the box lit. The task says the box (`deictic.area`, `x,y,width,height` from the element's top left), its screenshot outlines it, and its pin sits on it. Let go of Alt first, or press Esc, to drop it. A plugin's page half says its tab takes such an area with `areas: true`; the tab gets it as `context.at`, with a `width` and `height`.\n"
-    filename: drag-an-area.md
+  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### The light goes when the keys are let go\n\nThe light could stay on an element after you let go of the keys. That happened when the browser window or a frame inside the page didn't have the focus, or when the tasks drawer redrew a row while the pointer was on it. It now goes in both cases.\n"
+    filename: light-lets-go.md
+    v: 0.0.0
+  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### Folding the drawer closes the task open in it\n\nFolding the drawer while a task was open in it left the pill on the page, and the task's outline around its element, until the page was reloaded. Folding now closes the open task, so both go away.\n"
+    filename: fold-closes-item.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - drag-an-area.md
+      - light-lets-go.md
+      - fold-closes-item.md
     id: npm:deictic
     updated: true
+  - id: npm:site
+    updated: false
   - id: npm:example-slop
     updated: false
-  - id: npm:example-bun
-    updated: false
-  - id: npm:site
+  - id: npm:example-rspack
     updated: false
   - id: npm:example-next
     updated: false
-  - id: npm:example-rspack
+  - id: npm:example-bun
     updated: false
   - id: npm:example-vite
     updated: false
 npm:packages:
   - id: npm:deictic
-  - id: npm:example-slop
-  - id: npm:example-bun
   - id: npm:site
-  - id: npm:example-next
+  - id: npm:example-slop
   - id: npm:example-rspack
+  - id: npm:example-next
+  - id: npm:example-bun
   - id: npm:example-vite
