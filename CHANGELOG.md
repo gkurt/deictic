@@ -1,3 +1,13 @@
+## deictic@0.16.1
+
+### The light goes when the keys are let go
+
+The light could stay on an element after you let go of the keys. That happened when the browser window or a frame inside the page didn't have the focus, or when the tasks drawer redrew a row while the pointer was on it. It now goes in both cases.
+
+### Folding the drawer closes the task open in it
+
+Folding the drawer while a task was open in it left the pill on the page, and the task's outline around its element, until the page was reloaded. Folding now closes the open task, so both go away.
+
 ## deictic@0.16.0
 
 ### Alt-drag a box to leave a task about part of the page
