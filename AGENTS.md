@@ -428,8 +428,9 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
 - `src/plugins/notes/`: notes in the source (`deictic/notes`; in `deicticRecommended()`, not in the site's build, whose
   page has no source). `find.ts`: `notesIn(file, code, kinds)`, the comments of a JSX module that start with a kind
   (`TODO`, `FIXME(ana): …`, `MOCK`; `KINDS` and the `kinds` option, each kind's colour, `false` leaving one out), line
-  comments one under another as one, `@key value` lines as `fields`; each about the host element written right after it
-  (only a `return`, `(` or `<>` between) or else the innermost one around it, a component's tag passed over for that.
+  comments one under another as one, `@key value` lines as `fields` (each running on to the next or a blank line, a
+  key given twice keeping both, a line each; the tab shows them as written); each about the host element written right after it
+  (only a `return`, `(`, `<>` or other comments between) or else the innermost one around it, a component's tag passed over for that.
   A JSX comment's braces are the note's. `removal` is what Delete takes away: the line where nothing else is on it.
   `index.ts`: its `page` route answers the notes of the files the page's marks name (cached per file by mtime); `read`
   an element's (a `Refusal` read as no notes and its `problem`, as a removal moves the element a line up and the model

@@ -385,7 +385,9 @@ the comment out of the file. Undo puts it back. The drawer lists the page's note
 its element under the pointer and opening its tab with a click.
 
 What follows the kind is what the note says, and its lines under it, but those that read `@key value`, which are its
-fields. `(…)` after the kind is who or what it's for. Line comments one under another are one note. A comment that
+fields: a field runs on to the next field or a blank line, and one given twice keeps both, a line each. `(…)` after the
+kind is who or what it's for. Line comments one under another are one note; several comments before one element are
+each a note about it. A comment that
 isn't right before an element (only a `return`, a `(` or a `<>` between them) nor inside one is no element's, and isn't
 shown; nor is one before a component's tag (`<Card />`), which the page has no mark of: it's the element around it's.
 JSX modules only.

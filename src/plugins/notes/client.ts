@@ -84,7 +84,7 @@ const TAB_STYLE = `
 .note .said { margin: 4px 0 0; font-size: 13px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
 .note dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 8px; margin: 6px 0 0; font-size: 12px; }
 .note dt { font-family: ui-monospace, monospace; color: var(--deictic-muted); }
-.note dd { margin: 0; overflow-wrap: anywhere; }
+.note dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .note .actions { display: flex; gap: 6px; margin-top: 8px; }
 .note .actions .delete { margin-left: auto; }
 .note .actions .delete.sure { color: #fff; border-color: var(--deictic-problem); background: color-mix(in srgb, var(--deictic-problem) 70%, transparent); }

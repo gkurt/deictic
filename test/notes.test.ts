@@ -63,6 +63,42 @@ test('finds each note and the element it is about', () => {
   expect(notedLine(found[0]!)).toBe('FIXME(ana) src/App.tsx:5: the gap is too wide');
 });
 
+test('a field runs on to the next field or a blank line, and one given twice says both', () => {
+  const code = `export const A = () => (
+  <div>
+    {/*
+      TODO: wire the card up
+      @needs the plans endpoint
+        and the user's seat count
+      @needs a loading state
+      @rule prices are per month
+
+      Then drop the mock.
+    */}
+    <article />
+  </div>
+);
+`;
+  const [note] = notesIn('src/A.tsx', code, KINDS);
+  expect(note!.fields).toEqual({ needs: "the plans endpoint\nand the user's seat count\na loading state", rule: 'prices are per month' });
+  expect(note!.text).toBe('wire the card up\n\nThen drop the mock.');
+});
+
+test('comments one after another before an element are each about it', () => {
+  const code = `export const A = () => (
+  <div>
+    {/* TODO: the first */}
+    {/* NOTE: the second */}
+    <article />
+  </div>
+);
+`;
+  expect(notesIn('src/A.tsx', code, KINDS).map((n) => [n.kind, n.tag])).toEqual([
+    ['TODO', 'article'],
+    ['NOTE', 'article'],
+  ]);
+});
+
 test('finds none in a module without a kind, or that does not parse', () => {
   expect(notesIn('src/A.tsx', 'export const A = () => <div />;', KINDS)).toEqual([]);
   expect(notesIn('src/A.tsx', '// TODO: x\n<div', KINDS)).toEqual([]);

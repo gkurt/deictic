@@ -1,7 +1,8 @@
 /**
  * The notes in a module: comments that start with a kind (`TODO`, `FIXME: …`, `NOTE(ana): …`), each about the element
  * written right after it, or else the host element it's inside. What's written after the kind is the note; a line of
- * its own that reads `@key value` is a field of it. Line comments one under another are one note.
+ * its own that reads `@key value` is a field of it, running on to the next field or a blank line. Line comments one under
+ * another are one note, and comments one after another before an element are each a note about it.
  */
 import { type JSXOpeningElement, Visitor } from 'oxc-parser';
 
@@ -48,13 +49,23 @@ export function notesIn(file: string, code: string, kinds: readonly string[]): F
       i++;
     }
     const [, kind = '', by, title = ''] = head;
+    // A field runs on to the next field or a blank line, and one given twice says both, a line each.
     const fields: Record<string, string> = {};
     const body: string[] = [];
+    let open: string | undefined;
     for (const line of said.slice(1)) {
       const field = /^@([\w-]+)\s*:?\s*(.*)$/.exec(line);
-      if (field === null) body.push(line);
-      else fields[field[1]!] = field[2]!.trim();
+      if (field !== null) {
+        open = field[1]!;
+        fields[open] = fields[open] === undefined ? field[2]! : `${fields[open]}\n${field[2]!}`;
+      } else if (open !== undefined && line.trim() !== '') {
+        fields[open] += `\n${line.trim()}`;
+      } else {
+        open = undefined;
+        body.push(line);
+      }
     }
+    for (const key of Object.keys(fields)) fields[key] = fields[key]!.trim();
     // `{/* TODO */}` in JSX: the braces are the note's too.
     const before = /\{\s*$/.exec(code.slice(0, first.start));
     const after = /^\s*\}/.exec(code.slice(last.end));
@@ -99,7 +110,9 @@ function elementOf(
     const between = code
       .slice(end, next.start)
       .replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')
-      .replace(/\s+/g, '');
+      .replace(/\s+/g, '')
+      // What another JSX comment between them leaves: a note before it is about the same element.
+      .replaceAll('{}', '');
     if (/^(?:return)?\(?(?:<>)?$/.test(between)) return next;
   }
   return elements.findLast((el) => el.start < start && el.end > end && isHost(el.opening))?.opening;
