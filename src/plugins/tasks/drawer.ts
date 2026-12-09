@@ -28,7 +28,8 @@ const STYLE = `
 .task-row.unread .title { font-weight: 600; }
 /* What's unread is a dot of the overlay's own green, where a read one has nothing. */
 .task-row .mark { grid-area: mark; width: 7px; height: 7px; border-radius: 50%; }
-.task-row.unread .mark { background: var(--deictic-accent); box-shadow: 0 0 8px var(--deictic-accent); }
+.task-row.unread .mark { background: var(--deictic-accent); }
+:host([glow]) .task-row.unread .mark { box-shadow: 0 0 8px var(--deictic-accent); }
 /* The state is a dot, as a board's is: a ring while no one has it, filled once someone does or it's finished. */
 .task-state { grid-area: state; flex: none; box-sizing: border-box; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--deictic-muted); }
 .task-state.waiting { border-style: dotted; }

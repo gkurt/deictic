@@ -29,8 +29,7 @@ export const STYLE = `
   box-sizing: border-box;
   border: 1px solid rgb(255 255 255 / 0.1);
   border-radius: 14px;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 24px 64px -12px rgb(0 0 0 / 0.55), 0 0 56px -12px rgb(18 179 88 / 0.35),
-    inset 0 1px 0 rgb(255 255 255 / 0.08);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 24px 64px -12px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.08);
   font: 13px/1.4 system-ui, sans-serif;
   color: var(--deictic-fg);
   background: linear-gradient(rgb(39 39 42 / 0.9), rgb(24 24 27 / 0.94));
@@ -135,6 +134,11 @@ export const STYLE = `
   border: 1.5px solid var(--deictic-accent);
 }
 /* The glow is asked for (the glow option): the ring's, the edge's, the held ring's and its line's. */
+/* The popup's halo, with the rest of the glow. */
+:host([glow]) .panel {
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 24px 64px -12px rgb(0 0 0 / 0.55), 0 0 56px -12px rgb(18 179 88 / 0.35),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
 .aim.glow .ring { box-shadow: 0 0 0 4px rgb(18 179 88 / 0.14), 0 0 32px rgb(18 179 88 / 0.5), inset 0 0 24px rgb(18 179 88 / 0.1); }
 .aim.glow .edge { box-shadow: 0 0 0 1.5px var(--deictic-accent), 0 0 8px 1px rgb(18 179 88 / 0.6); }
 .lit.glow .edge { box-shadow: 0 0 0 1px rgb(18 179 88 / 0.5), 0 0 8px 1px rgb(18 179 88 / 0.45); }

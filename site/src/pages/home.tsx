@@ -52,12 +52,8 @@ function Copy({ text }: { text: string }) {
 const CLEAR = 8;
 /** The ring's corner on each: the element's own, that much further out. */
 const CORNER: Record<Tag, number> = { article: 14, h3: 8, p: 8, button: 12 };
-/** A glow in the signal's colour, and around it the dark that dims the rest: far wider than the card's side, which cuts it. */
-const LIGHT = [
-  '0 0 0 4px color-mix(in srgb, var(--color-signal) 14%, transparent)',
-  '0 0 32px color-mix(in srgb, var(--color-signal) 50%, transparent)',
-  '0 0 0 100vmax rgb(9 9 11 / 0.45)',
-].join(', ');
+/** A faint ring in the signal's colour, and around it the dark that dims the rest: far wider than the card's side, which cuts it. No glow, as deictic draws none by default. */
+const LIGHT = ['0 0 0 4px color-mix(in srgb, var(--color-signal) 14%, transparent)', '0 0 0 100vmax rgb(9 9 11 / 0.45)'].join(', ');
 
 /** Where the ring is in the card's side, in pixels from its top left. */
 interface Box {

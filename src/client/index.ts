@@ -202,6 +202,8 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp, glo
 
   const host = document.createElement('deictic-overlay');
   const root = host.attachShadow({ mode: 'open' });
+  // For styles in the root, deictic's and its plugins': a glow of theirs only with it, `:host([glow])`.
+  if (glow) host.setAttribute('glow', '');
   const style = document.createElement('style');
   style.textContent = STYLE;
   root.append(style);

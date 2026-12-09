@@ -83,13 +83,13 @@ deictic({
 });
 ```
 
-| Option     | What it is                                                                                                             |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `plugins`  | The plugins to load. None by default.                                                                                  |
-| `shortcut` | `{ modifiers, button }`: held to point, pressed to open. Alt and the left button by default.                           |
-| `defaults` | For a package that adds deictic with its own plugin: these options give way to the app's.                              |
-| `webmcp`   | The plugins' tools for an agent driving the browser ([WebMCP](#webmcp)): `true`, or `{ write: true }`. Off by default. |
-| `glow`     | A glow around what's lit: the ring, the element's shadow, the line to the popup, the task pins. Off by default.        |
+| Option     | What it is                                                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `plugins`  | The plugins to load. None by default.                                                                                      |
+| `shortcut` | `{ modifiers, button }`: held to point, pressed to open. Alt and the left button by default.                               |
+| `defaults` | For a package that adds deictic with its own plugin: these options give way to the app's.                                  |
+| `webmcp`   | The plugins' tools for an agent driving the browser ([WebMCP](#webmcp)): `true`, or `{ write: true }`. Off by default.     |
+| `glow`     | A glow around what's lit: the ring, the element's shadow, the line to the popup, the popup, the task pins. Off by default. |
 
 A build may have deictic more than once: the app's, and one a package adds with its own plugin, as prosebook's
 integrations add its copy inspector. They become one: every plugin, each name once, and every other option from the
