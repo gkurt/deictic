@@ -74,9 +74,10 @@ const PIN_STYLE = `
 
 const TAB_STYLE = `
 .notes { display: flex; flex-direction: column; gap: 8px; }
-.note { --kind: #60a5fa; padding: 8px 10px; border: 1px solid var(--deictic-line); border-left: 3px solid var(--kind); border-radius: 8px; background: rgb(0 0 0 / 0.25); }
-.note .top { display: flex; gap: 8px; align-items: baseline; }
-.note .kind { font: 700 11px ui-monospace, monospace; color: var(--kind); }
+.note { --kind: #60a5fa; padding: 8px 10px; border: 1px solid var(--deictic-line); border-radius: 8px; background: rgb(0 0 0 / 0.25); }
+.note .top { display: flex; gap: 8px; align-items: center; }
+/* Its kind's colour is the pill's: the card's border is one all round. */
+.note .kind { padding: 1px 6px; border-radius: 4px; font: 700 10px/16px ui-monospace, monospace; letter-spacing: 0.04em; color: var(--kind); background: color-mix(in srgb, var(--kind) 16%, transparent); }
 .note .by { font-size: 12px; color: var(--deictic-muted); }
 .note .at { margin-left: auto; padding: 0; border: 0; background: none; font: 11px ui-monospace, monospace; color: var(--deictic-muted); cursor: pointer; }
 .note .at:hover { color: var(--deictic-fg); text-decoration: underline; }
