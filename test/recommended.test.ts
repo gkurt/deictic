@@ -8,13 +8,14 @@ import { tailwind } from '#src/plugins/tailwind/index.ts';
 import { checkPlugins } from '#src/tools/plugins.ts';
 import { clientModule } from '#src/vite.ts';
 
-test('is tasks, screenshots, annotations, recordings and voice, in the order of their tabs, then what a recording has besides', () => {
+test('is tasks, screenshots, annotations, recordings and voice, in the order of their tools, notes, then what a recording has besides', () => {
   expect(deicticRecommended({ react: false }).map((p) => p.name)).toEqual([
     'tasks',
     'screenshots',
     'annotations',
     'recordings',
     'voice',
+    'notes',
     'logs',
     'network',
   ]);
@@ -39,9 +40,23 @@ test("reads React's state where the project has React, found from where the dev 
 
 test("a recording's logs and requests are each left out with false, and both without recordings", () => {
   const names = (options: Parameters<typeof deicticRecommended>[0]) => deicticRecommended(options).map((p) => p.name);
-  expect(names({ react: false, logs: false })).toEqual(['tasks', 'screenshots', 'annotations', 'recordings', 'voice', 'network']);
-  expect(names({ react: false, network: false })).toEqual(['tasks', 'screenshots', 'annotations', 'recordings', 'voice', 'logs']);
-  expect(names({ react: false, recordings: false })).toEqual(['tasks', 'screenshots', 'annotations', 'voice']);
+  expect(names({ react: false, logs: false, notes: false })).toEqual([
+    'tasks',
+    'screenshots',
+    'annotations',
+    'recordings',
+    'voice',
+    'network',
+  ]);
+  expect(names({ react: false, network: false, notes: false })).toEqual([
+    'tasks',
+    'screenshots',
+    'annotations',
+    'recordings',
+    'voice',
+    'logs',
+  ]);
+  expect(names({ react: false, recordings: false })).toEqual(['tasks', 'screenshots', 'annotations', 'voice', 'notes']);
 });
 
 test("passes each plugin its options, and leaves out one that's false", () => {
@@ -49,6 +64,7 @@ test("passes each plugin its options, and leaves out one that's false", () => {
     tasks: { shortcut: { modifiers: ['Alt', 'Shift'] } },
     voice: false,
     recordings: false,
+    notes: false,
     react: false,
   });
   expect(plugins.map((p) => p.name)).toEqual(['tasks', 'screenshots', 'annotations']);

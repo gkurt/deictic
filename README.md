@@ -27,7 +27,8 @@
 Hold **Alt** and point: the page dims around the element, lit with its tag and the file and line that rendered it. **Alt-click**,
 and say what should change (turn the wheel first to reach the element around it, or behind it), or Alt-drag a box
 around part of it. Alt also brings up the tools: draw on the page, take a screenshot, record the screen or
-your voice, or pin a task to any point. What they make goes with your next task.
+your voice, or pin a task to any point. What they make goes with your next task. A `// TODO:` in your JSX shows on
+its element too, to make a task of in a click.
 
 The task goes to a [Vercel Board](https://vercel.com/docs/board), for you, a teammate or an agent to work.
 

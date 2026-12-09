@@ -12,6 +12,7 @@ import type { ServerPlugin } from '#src/index.ts';
 import { annotations, type AnnotationsOptions } from '#src/plugins/annotations/index.ts';
 import { logs, type LogsOptions } from '#src/plugins/logs/index.ts';
 import { network, type NetworkOptions } from '#src/plugins/network/index.ts';
+import { notes, type NotesOptions } from '#src/plugins/notes/index.ts';
 import { type ReactOptions, reactState } from '#src/plugins/react/index.ts';
 import { recordings, type RecordingsOptions } from '#src/plugins/recordings/index.ts';
 import { screenshots, type ScreenshotsOptions } from '#src/plugins/screenshots/index.ts';
@@ -26,6 +27,8 @@ export interface RecommendedOptions {
   annotations?: AnnotationsOptions | false;
   recordings?: RecordingsOptions | false;
   voice?: VoiceOptions | false;
+  /** Notes in the source (`// TODO: …`), shown on the page, to make a task of or delete. */
+  notes?: NotesOptions | false;
   /** The console's lines in a recording. */
   logs?: LogsOptions | false;
   /** The page's requests in a recording, masked. */
@@ -38,8 +41,8 @@ export interface RecommendedOptions {
 }
 
 /**
- * Tasks, screenshots, annotations, recordings and voice, in that order, the order of their tabs, then what a
- * recording has besides the page: logs and network, and React's state where the project has React.
+ * Tasks, screenshots, annotations, recordings and voice, in that order, the order of their tools, then notes (the
+ * Notes tab, after the Task tab), then what a recording has besides the page: logs and network, and React's state where the project has React.
  */
 export function deicticRecommended(options: RecommendedOptions = {}): ServerPlugin[] {
   const plugins: ServerPlugin[] = [];
@@ -48,6 +51,7 @@ export function deicticRecommended(options: RecommendedOptions = {}): ServerPlug
   if (options.annotations !== false) plugins.push(annotations(options.annotations));
   if (options.recordings !== false) plugins.push(recordings(options.recordings));
   if (options.voice !== false) plugins.push(voice(options.voice));
+  if (options.notes !== false) plugins.push(notes(options.notes));
   // Nothing without recordings to be in.
   if (options.recordings !== false && options.logs !== false) plugins.push(logs(options.logs));
   if (options.recordings !== false && options.network !== false) plugins.push(network(options.network));

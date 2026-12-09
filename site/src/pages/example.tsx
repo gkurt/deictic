@@ -70,6 +70,7 @@ export function Example() {
             Sample UI to try deictic on · not a real product
           </p>
           <section>
+            {/* TODO: say the trial needs no card */}
             <h1 className="text-3xl font-bold">Pick a plan</h1>
             <p className="mt-2 text-zinc-600 dark:text-zinc-400">Every plan comes with a 14-day trial. Switch or cancel any time.</p>
             <ul className="mt-6 grid gap-4 sm:grid-cols-3">

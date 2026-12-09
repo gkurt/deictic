@@ -7,6 +7,7 @@ types are the full reference: every option is documented where it's declared.
 - [Options](#options)
 - [Tasks](#tasks)
 - [Screenshots, recordings and voice](#screenshots-recordings-and-voice)
+- [Notes](#notes)
 - [Tailwind](#tailwind)
 - [Standalone](#standalone)
 - [Events](#events)
@@ -229,7 +230,8 @@ A task's text is the words typed, and nothing else. The rest is its attachments 
 `deictic.at` (the element's `file:line:column`), `deictic.file`, `deictic.url`, `deictic.viewport` and more, with your
 own beside them. What the attached files don't say is numbered from 1: `deictic.screenshot.1.position` and `.size`
 are where the element is in the first PNG attached, where that's a shot taken of it, and `.note.1` a note drawn on
-it; `deictic.note.1` is a note drawn on the page; `deictic.recording.1.replay` is where the first recording plays back; `deictic.pointed` is the path to
+it; `deictic.note.1` is a note drawn on the page; `deictic.comment.1` is a [note in the source](#notes) the task was made
+from, as `TODO(ana) src/App.tsx:11: what it says`; `deictic.recording.1.replay` is where the first recording plays back; `deictic.pointed` is the path to
 what was pointed at inside the element; `deictic.dropped.1` is something attached that wasn't kept any more.
 `deictic.point` is the spot a task about a point is on, `x,y` in CSS pixels from the element's top left, and
 `deictic.area` the box a task dragged out is about, `x,y,width,height` the same way; a screenshot taken as the task
@@ -359,6 +361,43 @@ Requests are masked before they're kept. A value is blanked to `***` where its n
 and a body's fields where the body is JSON or a form; `mask: ['email']` adds names. A password before a URL's host is
 dropped, a body is cut at 10,000 characters, and `ignore: ['/analytics']` leaves requests out whole. A secret under a
 name that says nothing isn't found, which is why headers and bodies are kept only when asked for.
+
+## Notes
+
+In `deicticRecommended()`, under `notes`, or `notes()` from `deictic/notes` on its own. A comment in the source that
+starts with a kind is a note about the element written right after it, or else the element it's inside:
+
+```tsx
+return (
+  // FIXME(ana): the gap is too wide on phones
+  // @issue #123
+  <section>
+    {/* TODO: say the trial needs no card */}
+    <h1>Pick a plan</h1>
+  </section>
+);
+```
+
+Hold **Alt** and each element with a note has a tag on its top left corner, in its kind's colour; the pointer on it
+shows what the notes say, and a click opens the **Notes** tab: each note with its place (a click opens it in your
+editor), **Make a task**, which opens the Task tab with the note attached, and **Delete**, pressed twice, which takes
+the comment out of the file. Undo puts it back.
+
+What follows the kind is what the note says, and its lines under it, but those that read `@key value`, which are its
+fields. `(…)` after the kind is who or what it's for. Line comments one under another are one note. A comment that
+isn't right before an element (only a `return`, a `(` or a `<>` between them) nor inside one is no element's, and isn't
+shown; nor is one before a component's tag (`<Card />`), which the page has no mark of: it's the element around it's.
+JSX modules only.
+
+The kinds are `TODO`, `FIXME`, `BUG`, `HACK`, `XXX` and `NOTE`, matched as written at a comment's start. Add your own,
+each with its colour, or leave one out:
+
+```ts
+deicticRecommended({ notes: { kinds: { PERF: '#f472b6', XXX: false } } });
+```
+
+A task made from a note says so in `deictic.comment.1`, and `deictic task` tells the agent to take the comment out once
+it's done.
 
 ## React state
 

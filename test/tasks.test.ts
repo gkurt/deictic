@@ -164,6 +164,15 @@ test('says what was pointed at inside the element, where nothing marked it', asy
   expect(attachments).toEqual([expect.objectContaining({ name: 'pointed.html', size: pointed.html.length })]);
 });
 
+test('says the notes in the source it was made from, and goes without words with one', async () => {
+  const { post, target } = setup('noted');
+  const notes = [{ id: 'src/App.tsx:3:5', kind: 'TODO', by: 'ana', text: 'Say the price per seat\nnot per team' }];
+  const { json } = await post<{ model: Model }>('apply', { plugin: 'tasks', target, op: { ...op, text: '', notes } });
+  const { message } = await team.thread(json.model.tasks[0]!.id);
+  expect(message.text).toBe('See the note');
+  expect(message.labels['deictic.comment.1']).toBe('TODO(ana) src/App.tsx:3: Say the price per seat');
+});
+
 test('says the area it is about, dragged out on the page, and reads it back', async () => {
   const { post, target } = setup('area');
   const point = { x: 10.4, y: 20, width: 120.6, height: 48 };

@@ -109,7 +109,7 @@ export function run(id: string, values: { out?: string }): void {
 
 /**
  * What the attached files don't say, from the numbered labels: where the element is in each shot and the notes on it, the
- * notes drawn on the page, and what wasn't kept any more. Where a recording replays, `recording` says.
+ * notes in the source it was made from, the notes drawn on the page, and what wasn't kept any more. Where a recording replays, `recording` says.
  */
 function drawn({ labels, attachments }: Message): string[] {
   const numbered = (prefix: string) => {
@@ -134,6 +134,9 @@ function drawn({ labels, attachments }: Message): string[] {
     const html = attachments.some((a) => a.name === `element.${i + 2}.html`) ? ` (its HTML is in element.${i + 2}.html)` : '';
     lines.push(`Also about ${other}${html}`);
   }
+  // Made from a note in the source: done, the comment has said what it had to.
+  for (const comment of numbered('deictic.comment'))
+    lines.push(`From a note in the source: ${comment} (take the comment out once it's done)`);
   const onPage = notes('deictic');
   if (onPage.length > 0) lines.push(`Notes drawn on the page: ${onPage.join(', ')}`);
   const dropped = numbered('deictic.dropped');

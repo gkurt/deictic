@@ -12,7 +12,8 @@
  * A task's elements are chips too: the one the popup is on to begin with, and any other the element button's next
  * press on the page picks. A reply has none.
  *
- * A picture pasted in, or dropped on it, is a screenshot of its own, in the tray, to draw on as one drawn here is.
+ * A picture pasted in, or dropped on it, is a screenshot of its own, in the tray, to draw on as one drawn here is. A note
+ * in the source the notes plugin put in the tray is a chip too, which opens the note in the editor.
  *
  * What they make, and what the tool panel's tools made since (the tray), is this one's to attach. Each is a chip,
  * which opens it; removing one takes it out of the tray. Once it's sent, they're gone from the tray, and the page's
@@ -25,11 +26,12 @@ import type { ClientContext, LightboxItem, Point, Target } from '#src/index.ts';
 
 // For `use()`'s types: the plugins may not be loaded, and nothing of them runs here.
 import type { Annotation, Annotations, Picture } from '#src/plugins/annotations/index.ts';
+import type { Note } from '#src/plugins/notes/index.ts';
 import type { Recording } from '#src/plugins/recordings/index.ts';
 import type { Capture, Shot } from '#src/plugins/screenshots/index.ts';
 import type { Clip, Take } from '#src/plugins/voice/index.ts';
 
-import type { Marks, Op } from './index.ts';
+import type { Marks, Noted, Op } from './index.ts';
 
 /** Scoped to the composer: the drawer and the Task tab share the overlay's root, and a field of theirs is their own. */
 export const COMPOSER_STYLE = `
@@ -65,6 +67,10 @@ export const COMPOSER_STYLE = `
 /* An element the task is about: named as the caption names it, in the overlay's own green. */
 .chip.about .open { padding: 0 4px 0 8px; font: 12px ui-monospace, monospace; color: var(--deictic-accent); }
 .chip.about .open span { color: var(--deictic-muted); }
+/* A note in the source: its kind, and its first line, cut short. */
+.chip.note .open { max-width: 240px; padding: 0 4px 0 8px; }
+.chip.note .open b { flex: none; font: 700 10px ui-monospace, monospace; color: var(--deictic-accent); }
+.chip.note .open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .compose .shot-problem { margin-top: 4px; font-size: 12px; color: var(--deictic-problem); }
 .compose .shot-problem:empty { display: none; }
 .compose .shot-note { margin-top: 4px; font-size: 12px; color: var(--deictic-muted); }
@@ -91,7 +97,7 @@ const ROOM = 3;
 const SPOT = 16;
 
 /** The tray's kinds a composer attaches. */
-const KINDS = ['screenshots', 'recordings', 'voice'];
+const KINDS = ['screenshots', 'recordings', 'voice', 'notes'];
 
 export function element<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -161,6 +167,8 @@ export interface Gathered {
   screenshots?: Sent[];
   recordings: Recording[];
   voices: Clip[];
+  /** Notes in the source, from the notes plugin's tab. */
+  notes: Noted[];
   /** What's drawn on the page, where something is. */
   annotations?: Marks;
 }
@@ -170,8 +178,9 @@ export function attachedOf({
   screenshots,
   recordings,
   voices,
+  notes,
   annotations,
-}: Gathered): Pick<Op, 'screenshots' | 'recordings' | 'voice' | 'annotations'> {
+}: Gathered): Pick<Op, 'screenshots' | 'recordings' | 'voice' | 'annotations' | 'notes'> {
   return {
     ...(screenshots === undefined ? {} : { screenshots: screenshots.map(({ url: _, ...shot }) => shot) }),
     ...(recordings.length === 0
@@ -185,6 +194,9 @@ export function attachedOf({
           })),
         }),
     ...(voices.length === 0 ? {} : { voice: voices.map(({ id, duration }) => ({ id, duration })) }),
+    ...(notes.length === 0
+      ? {}
+      : { notes: notes.map(({ id, kind, by, text }) => ({ id, kind, ...(by === undefined ? {} : { by }), text })) }),
     ...(annotations === undefined ? {} : { annotations }),
   };
 }
@@ -390,6 +402,7 @@ export function composerIn(context: ClientContext, options: ComposerOptions): Co
     pictures: inTray<Pictured>('screenshots'),
     recordings: inTray<Recording>('recordings'),
     voices: inTray<Clip>('voice'),
+    notes: inTray<Note>('notes'),
   });
   const attachedCount = () => KINDS.reduce((n, plugin) => n + tray.list(plugin).length, 0);
   // It goes with words, or with something attached that says it; not while it's going.
@@ -480,6 +493,18 @@ export function composerIn(context: ClientContext, options: ComposerOptions): Co
     it.append(opener, remover);
     return it;
   };
+  /** A note in the source, which opens in the editor where it's written. */
+  const noteChip = (n: Note) => {
+    const [, file = n.id, line = '1', column = '1'] = /^(.*):(\d+):(\d+)$/.exec(n.id) ?? [];
+    const opener = element('button', { type: 'button', className: 'open', title: `Open ${file}:${line} in the editor` });
+    opener.append(element('b', { textContent: n.kind }), element('span', { textContent: n.text.split('\n', 1)[0] ?? '' }));
+    opener.addEventListener('click', () => void context.edit({ file, line: Number(line), column: Number(column) }).catch(() => {}));
+    const remover = element('button', { type: 'button', className: 'remove', textContent: '×', title: `Leave the ${n.kind} out` });
+    remover.addEventListener('click', drop('notes', n.id));
+    const it = element('span', { className: 'chip note' });
+    it.append(opener, remover);
+    return it;
+  };
   const showChips = () => {
     const { pictures, recordings, voices } = taken();
     const marked = notes?.list().length ?? 0;
@@ -515,6 +540,7 @@ export function composerIn(context: ClientContext, options: ComposerOptions): Co
           drop('voice', v.id),
         );
       }),
+      ...taken().notes.map(noteChip),
       ...(marked === 0 ? [] : [marksChip(marked)]),
     );
     able();
@@ -751,7 +777,7 @@ export function composerIn(context: ClientContext, options: ComposerOptions): Co
       return;
     }
     doing.textContent = '';
-    const { recordings, voices } = taken();
+    const { recordings, voices, notes: noted } = taken();
     const annotations = annotationsOf(notes);
     let done = false;
     try {
@@ -762,6 +788,7 @@ export function composerIn(context: ClientContext, options: ComposerOptions): Co
         ...(screenshots === undefined ? {} : { screenshots }),
         recordings,
         voices,
+        notes: noted,
         ...(annotations === undefined ? {} : { annotations }),
       });
     } catch (e) {

@@ -188,7 +188,7 @@ export interface Thread {
  * A reply, as the drawer's composer sends it to the `reply/<id>` route: its words, and what's attached, as a task
  * attaches it. A reply with nothing typed says what's attached instead.
  */
-export type Answer = Pick<Op, 'text' | 'screenshots' | 'recordings' | 'voice' | 'annotations'>;
+export type Answer = Pick<Op, 'text' | 'screenshots' | 'recordings' | 'voice' | 'annotations' | 'notes'>;
 
 export interface Model {
   channel: string;
@@ -266,6 +266,26 @@ export interface Op {
   voice?: { id: string; duration: number }[];
   /** The page's annotations, where that plugin is loaded and there are any: how many, and their notes' text. */
   annotations?: Marks;
+  /**
+   * Notes in the source the notes plugin found, to attach: each comment's place (`file:line:column`), its kind, who
+   * it's for and what it says.
+   */
+  notes?: Noted[];
+}
+
+/** A note in the source, as a task attaches it. */
+export interface Noted {
+  id: string;
+  kind: string;
+  by?: string;
+  text: string;
+}
+
+/** A note as its label says it: its kind, place and first line, `TODO(ana) src/App.tsx:11: fix the gap`. */
+export function notedLine(note: Noted): string {
+  const [, file = note.id, line = ''] = /^(.*):(\d+):\d+$/.exec(note.id) ?? [];
+  const by = note.by === undefined ? '' : `(${note.by})`;
+  return `${note.kind}${by} ${file}:${line}: ${note.text.split('\n', 1)[0]}`;
 }
 
 /**
@@ -677,6 +697,7 @@ export function tasks(options: TasksOptions = {}) {
             ...(Array.isArray(body.recordings) ? { recordings: body.recordings } : {}),
             ...(Array.isArray(body.voice) ? { voice: body.voice } : {}),
             ...(body.annotations === undefined ? {} : { annotations: body.annotations }),
+            ...(Array.isArray(body.notes) ? { notes: body.notes } : {}),
           };
           if (wordsOf(answer) === '') throw new Refusal('say something first');
           await threadOf(id);
@@ -858,7 +879,9 @@ function textPage(name: string, text: string): string {
 type Kind = 'screenshot' | 'recording' | 'voice clip' | 'voice note';
 
 /** What a task or a reply attaches: files, and what the labels say of them. */
-type Attaching = Partial<Pick<Op, 'screenshots' | 'recordings' | 'voice' | 'annotations' | 'html' | 'react' | 'pointed' | 'also'>>;
+type Attaching = Partial<
+  Pick<Op, 'screenshots' | 'recordings' | 'voice' | 'annotations' | 'notes' | 'html' | 'react' | 'pointed' | 'also'>
+>;
 
 /**
  * A message's files, as the drawer shows them: each recording with where it replays, which its
@@ -877,7 +900,8 @@ function filesOf({ attachments, labels }: Message): Attached[] {
  * What the attached files don't say, as labels numbered from 1, so each value is short and none is read out of the
  * text. `deictic.screenshot.N` is the Nth PNG attached: its `.position` and `.size` where the element is in it (CSS
  * pixels from its top left), for one taken of the element, `.note.M` a note drawn on it. `deictic.recording.N.replay` is where the Nth recording
- * plays back; `deictic.note.M` a note drawn on the page; `deictic.dropped.N` what wasn't kept any more;
+ * plays back; `deictic.note.M` a note drawn on the page; `deictic.comment.N` a note in the source, as `TODO src/App.tsx:11:
+ * what it says`; `deictic.dropped.N` what wasn't kept any more;
  * `deictic.pointed` the path to what was pointed at inside the element. A note past a label is cut.
  */
 function attachedLabels(op: Attaching, dropped: Kind[]): Record<string, string> {
@@ -896,6 +920,7 @@ function attachedLabels(op: Attaching, dropped: Kind[]): Record<string, string> 
     set(`${n}.size`, `${width}x${height}`);
   }
   for (const [j, note] of (op.annotations?.notes ?? []).entries()) set(`note.${j + 1}`, note);
+  for (const [i, note] of (op.notes ?? []).entries()) set(`comment.${i + 1}`, notedLine(note));
   for (const [i, { at, tag }] of (op.also ?? []).entries()) set(`also.${i + 1}`, `${at} <${tag}>`);
   // Not cut: half a URL leads nowhere.
   for (const [i, { replay }] of (op.recordings ?? []).entries()) if (replay.length <= LABEL) set(`recording.${i + 1}.replay`, replay);
@@ -1022,6 +1047,7 @@ function shown(op: Attaching): string | undefined {
     ...named(op.screenshots?.length, 'screenshot'),
     ...named(op.recordings?.length, 'recording'),
     ...named(op.voice?.length, 'voice note'),
+    ...named(op.notes?.length, 'note'),
   ];
   return attached.length === 0 ? undefined : `See ${conjunction(attached)}`;
 }

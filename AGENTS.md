@@ -425,8 +425,24 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   `RATE` (10) entries in a second, the rest of it is one at its end (`over`, the span, and `slowest`, which the replay
   and the CLI judge a commit entry slow by).
   `test/react.test.ts`.
+- `src/plugins/notes/`: notes in the source (`deictic/notes`; in `deicticRecommended()`, not in the site's build, whose
+  page has no source). `find.ts`: `notesIn(file, code, kinds)`, the comments of a JSX module that start with a kind
+  (`TODO`, `FIXME(ana): …`; `KINDS` and the `kinds` option, each kind's colour, `false` leaving one out), line
+  comments one under another as one, `@key value` lines as `fields`; each about the host element written right after it
+  (only a `return`, `(` or `<>` between) or else the innermost one around it, a component's tag passed over for that.
+  A JSX comment's braces are the note's. `removal` is what Delete takes away: the line where nothing else is on it.
+  `index.ts`: its `page` route answers the notes of the files the page's marks name (cached per file by mtime); `read`
+  an element's (a `Refusal` read as no notes and its `problem`, as a removal moves the element a line up and the model
+  read after it is of that line); `apply`'s op (`remove`: the note's ID and `raw` comment, found again by the comment)
+  removes it, so Undo puts it back. `client.ts`: `pointing` puts a tag on each element with notes, top left (the tasks'
+  pins are top right), in the first kind's colour, its card what they say, a click `open`s the Notes tab: each note, its
+  place (`edit`), Make a task (the note into the tray as `notes`, then `open('tasks', …)`) and Delete pressed twice
+  within `SURE`. The composer shows a tray note as a chip (`.chip.note`, opening the editor), and a task attaches it as
+  `Op.notes` (`Noted`), labelled `deictic.comment.N` (`notedLine`: `TODO(ana) src/App.tsx:11: what it says`), its words
+  `See the note` where none were typed; `deictic task` says it, and to take the comment out once it's done.
+  `test/notes.test.ts`.
 - `src/plugins/recommended/`: `deicticRecommended(options)`, the preset the docs show: tasks, screenshots, annotations,
-  recordings and voice, in their tools' order in the tool panel (tasks' is last there, in `capture`), then logs and network (not without recordings), then react where `installed(process.cwd(), 'react')` (init's
+  recordings and voice, in their tools' order in the tool panel (tasks' is last there, in `capture`), then notes, then logs and network (not without recordings), then react where `installed(process.cwd(), 'react')` (init's
   `packagesFor` asks the project's root instead, its `package.json` too), each with its options under its name or left
   out with `false`. Named for deictic, as configs import other presets' `recommended`. Server
   halves only, like every factory. `deictic init` sets it up, and the README, homepage and skill lead with that, not a manual install. The README is short (what, why, how) and about tasks: no class editing (Tailwind) in it. `API.md` has the detail (bundlers, options, writing a plugin) and is published with the package; `CONTRIBUTING.md` is how to develop.

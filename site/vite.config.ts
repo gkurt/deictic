@@ -14,9 +14,10 @@ import { replay } from './replay.ts';
 // The deployed site has no dev server, and deictic all the same, to try: `standalone` puts it in the build, and
 // `src/standalone.ts` answers it in the page. Shots are drawn in the page (`dom()`), as there's no server to render
 // one, and a recording's replay is a page the build publishes (`replay.ts`). No React state: the build's React keeps none.
+// No notes: they're the source's comments, which the page has none of.
 const deployed = {
   standalone: 'src/standalone.ts',
-  plugins: [...deicticRecommended({ screenshots: { renderer: dom() }, react: false }), tailwind({ css: 'src/site.css' })],
+  plugins: [...deicticRecommended({ screenshots: { renderer: dom() }, notes: false, react: false }), tailwind({ css: 'src/site.css' })],
 };
 
 // The homepage, and a playground to try the plugins on. deictic runs on both.

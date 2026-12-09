@@ -197,6 +197,20 @@
         "default": "./dist/network/index.js"
       }
     },
+    "./notes": {
+      "deictic@dev": "./src/plugins/notes/index.ts",
+      "default": {
+        "types": "./dist/notes/index.d.ts",
+        "default": "./dist/notes/index.js"
+      }
+    },
+    "./notes/client": {
+      "deictic@dev": "./src/plugins/notes/client.ts",
+      "default": {
+        "types": "./dist/notes/client.d.ts",
+        "default": "./dist/notes/client.js"
+      }
+    },
     "./network/client": {
       "deictic@dev": "./src/plugins/network/client.ts",
       "default": {
