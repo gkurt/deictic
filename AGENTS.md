@@ -227,7 +227,7 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   followed each frame; `CLEAR` pixels off the element, so a border tried on it shows apart from the ring; the line is
   drawn out with a light along it, CSS, once), with wide faint strokes
   for a glow and no filter. The glows (the ring's, the shadow's, the edge's, those strokes) are only with `deictic({ glow: true })`
-  (`StartOptions.glow`, `.aim.glow`, `.lit.glow`); the veil is `.lifted` once the pointer has been out of the overlay for `LINGER`. Its
+  (`StartOptions.glow`, `.aim.glow`, `.lit.glow`), and a page half's own only with `context.glow` (the tasks' pins, `.pins.glow`); the veil is `.lifted` once the pointer has been out of the overlay for `LINGER`. Its
   classes share the root with every plugin's: name a new one that no plugin's styles have (`.chip` and `.stage` are theirs).
 - `src/client/lightbox.ts`: `openLightbox(root, items, { at, from })`, offered to panels as `context.lightbox`: an
   `image`, a `page` (an iframe) or an `audio` item (a player: play, the clip's waveform lit as it plays, seek by

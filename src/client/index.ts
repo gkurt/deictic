@@ -242,6 +242,7 @@ export function start({ base, shortcut: own, plugins: given, server, webmcp, glo
   const contextOf = (name: string): ClientContext => ({
     base,
     root,
+    glow,
     options: optionsOf.get(name),
     use: (other) => apis.get(other) as never,
     request: (route, init) => send(`${base}__deictic/plugins/${name}/${route}`, init),

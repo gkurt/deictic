@@ -24,7 +24,10 @@ const STYLE = `
 .pin.blocked { --pin: #fbbf24; }
 .pin[hidden] { display: none; }
 .pin.spot, .pin.spot:has(.pin-badge:hover, .pin-badge:focus-visible) { border: 0; box-shadow: none; }
-.pin:has(.pin-badge:hover, .pin-badge:focus-visible) { z-index: 2147483647; border-color: var(--pin); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 18%, transparent), 0 0 28px color-mix(in srgb, var(--pin) 45%, transparent); }
+.pin:has(.pin-badge:hover, .pin-badge:focus-visible) { z-index: 2147483647; border-color: var(--pin); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 18%, transparent); }
+/* Their glows only with deictic's glow option, as the light's own. */
+.pins.glow .pin:has(.pin-badge:hover, .pin-badge:focus-visible) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 18%, transparent), 0 0 28px color-mix(in srgb, var(--pin) 45%, transparent); }
+.pins.glow .pin-badge { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 22%, transparent), 0 0 18px color-mix(in srgb, var(--pin) 60%, transparent), 0 4px 12px rgb(0 0 0 / 0.4); }
 /* A drop, its point on the element's corner. */
 .pin-badge {
   position: absolute;
@@ -41,7 +44,7 @@ const STYLE = `
   font-variant-numeric: tabular-nums;
   color: #09090b;
   background: var(--pin);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 22%, transparent), 0 0 18px color-mix(in srgb, var(--pin) 60%, transparent), 0 4px 12px rgb(0 0 0 / 0.4);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 22%, transparent), 0 4px 12px rgb(0 0 0 / 0.4);
   pointer-events: auto;
   cursor: pointer;
 }
@@ -257,7 +260,7 @@ export function pinsIn(context: ClientContext): Pins {
       return;
     }
     if (layer === undefined) {
-      layer = div('pins');
+      layer = div(context.glow ? 'pins glow' : 'pins');
       layer.append(Object.assign(document.createElement('style'), { textContent: STYLE }));
       frame = requestAnimationFrame(function each() {
         frame = requestAnimationFrame(each);

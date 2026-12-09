@@ -284,6 +284,11 @@ export interface ClientContext {
   base: string;
   /** deictic's shadow root, to draw in: neither the page's styles nor the overlay's cross over. */
   root: ShadowRoot;
+  /**
+   * Whether the page asked for a glow around what's lit (`deictic({ glow: true })`, off by default): draw a glow of the
+   * plugin's own (a pin's) only with it.
+   */
+  glow: boolean;
   /** The server half's `clientOptions`, or nothing. */
   options: unknown;
   /** Another plugin's API in the page, as its `setup` answered it, or nothing when it isn't loaded. */
