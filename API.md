@@ -381,8 +381,8 @@ return (
 Hold **Alt** and each element with a note has a tag on its top left corner, in its kind's colour; the pointer on it
 shows what the notes say, and a click opens the **Notes** tab: each note with its place (a click opens it in your
 editor), **Make a task**, which opens the Task tab with the note attached, and **Delete**, pressed twice, which takes
-the comment out of the file. Undo puts it back. The drawer lists the page's notes under **Notes**, each lighting
-its element under the pointer and opening its tab with a click.
+the comment out of the file. Undo puts it back. The drawer lists the page's notes under **Notes**: the tags show
+while the pointer is on them, a row lights its element and shows its tag's card, and a click opens its tab.
 
 What follows the kind is what the note says, and its lines under it, but those that read `@key value`, which are its
 fields: a field runs on to the next field or a blank line, and one given twice keeps both, a line each. `(…)` after the

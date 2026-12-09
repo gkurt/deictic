@@ -4,7 +4,8 @@
  * they say, and a click opens the Notes tab on the element. The tab lists them: each with its place, which opens in the
  * editor, a task to make of it (the Task tab, the note in the tray for it to attach) and Delete, pressed twice.
  *
- * The drawer lists the page's notes too, each opening the tab on its element.
+ * The drawer lists the page's notes too, each opening the tab on its element; the badges show while the pointer is on
+ * them, the row's with its card.
  *
  * In a layer of the overlay's root, which the popup's styles don't reach: so its styles are its own.
  */
@@ -18,7 +19,7 @@ const PIN_STYLE = `
 .note-pins { display: contents; }
 .note-pin { position: fixed; z-index: 2147483646; display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; font: 12px/1.4 system-ui, sans-serif; }
 .note-pin[hidden] { display: none; }
-.note-pin:has(.note-badge:hover, .note-badge:focus-visible) { z-index: 2147483647; }
+.note-pin:has(.note-badge:hover, .note-badge:focus-visible), .note-pin.hot { z-index: 2147483647; }
 /* A tag, its point on the element's corner. */
 .note-badge {
   --note: #60a5fa;
@@ -59,7 +60,7 @@ const PIN_STYLE = `
 }
 .note-pin.left .note-card { left: auto; right: 0; }
 .note-pin.up .note-card { top: auto; bottom: calc(100% + 8px); }
-.note-badge:hover .note-card, .note-badge:focus-visible .note-card { display: flex; }
+.note-badge:hover .note-card, .note-badge:focus-visible .note-card, .note-pin.hot .note-card { display: flex; }
 .note-card .where { font: 11px ui-monospace, monospace; color: #a1a1aa; }
 .note-card .one { display: flex; gap: 6px; align-items: baseline; }
 .note-card .one b { flex: none; font: 700 10px ui-monospace, monospace; color: var(--kind); }
@@ -177,8 +178,48 @@ interface Pin {
   badge: HTMLButtonElement;
 }
 
-/** The badges, while pointing: one on each element with notes, the first of its place the page shows. */
-function badges(context: ClientContext): () => void {
+interface Badges {
+  /** Shows them, while pointing or while the pointer is on the drawer's notes. Answers what takes them away. */
+  glance: () => () => void;
+  /** Shows one place's card, as though the pointer were on its badge (its row's in the drawer is); none for no card. */
+  hot: (place: string | undefined) => void;
+}
+
+const shown = new WeakMap<ShadowRoot, Badges>();
+
+/** The badges of the overlay `context` is of: one set, whoever shows them, which goes `LINGER` after the last lets go. */
+function badgesIn(context: ClientContext): Badges {
+  const kept = shown.get(context.root);
+  if (kept !== undefined) return kept;
+  let glances = 0;
+  let drawn: ReturnType<typeof badges> | undefined;
+  let leaving: ReturnType<typeof setTimeout> | undefined;
+  let hot: string | undefined;
+  const them: Badges = {
+    glance: () => {
+      glances++;
+      clearTimeout(leaving);
+      drawn ??= badges(context, () => hot);
+      return () => {
+        glances--;
+        if (glances > 0) return;
+        leaving = setTimeout(() => {
+          drawn?.end();
+          drawn = undefined;
+        }, LINGER);
+      };
+    },
+    hot: (place) => {
+      hot = place;
+      drawn?.follow();
+    },
+  };
+  shown.set(context.root, them);
+  return them;
+}
+
+/** The badges, drawn: one on each element with notes, the first of its place the page shows. */
+function badges(context: ClientContext, hot: () => string | undefined): { end: () => void; follow: () => void } {
   const store = storeOf(context);
   const layer = div('note-pins');
   layer.append(element('style', { textContent: PIN_STYLE }));
@@ -236,7 +277,8 @@ function badges(context: ClientContext): () => void {
   const follow = () => {
     const width = document.documentElement.clientWidth;
     const height = document.documentElement.clientHeight;
-    for (const pin of pins.values()) {
+    for (const [at, pin] of pins) {
+      pin.box.classList.toggle('hot', at === hot());
       const r = pin.el.getBoundingClientRect();
       const seen = pin.el.isConnected && r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < height && r.right > 0 && r.left < width;
       pin.box.hidden = !seen;
@@ -257,12 +299,13 @@ function badges(context: ClientContext): () => void {
   const unsubscribe = store.subscribe(draw);
   draw();
   store.load();
-  return () => {
-    unsubscribe();
-    setTimeout(() => {
+  return {
+    end: () => {
+      unsubscribe();
       cancelAnimationFrame(frame);
       layer.remove();
-    }, LINGER);
+    },
+    follow,
   };
 }
 
@@ -302,14 +345,29 @@ function section(context: ClientContext): HTMLElement {
           el.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
           context.open('notes', el);
         });
-        opener.addEventListener('pointerenter', () => context.light(el));
-        opener.addEventListener('pointerleave', () => context.light());
+        opener.addEventListener('pointerenter', () => {
+          context.light(el);
+          badgesIn(context).hot(note.place);
+        });
+        opener.addEventListener('pointerleave', () => {
+          context.light();
+          badgesIn(context).hot(undefined);
+        });
         const row = div('drawer-row');
         row.append(opener);
         return row;
       }),
     );
   };
+  // The badges while the pointer is on the notes, as while pointing: what a row is about, where it is.
+  let unglance: (() => void) | undefined;
+  it.addEventListener('pointerenter', () => {
+    unglance ??= badgesIn(context).glance();
+  });
+  it.addEventListener('pointerleave', () => {
+    unglance?.();
+    unglance = undefined;
+  });
   store.subscribe(draw);
   draw();
   setTimeout(() => store.load(), SETTLE);
@@ -322,7 +380,7 @@ export default defineClientPlugin<Model, Op>({
   setup: (context) => {
     context.drawer.add(section(context));
   },
-  pointing: badges,
+  pointing: (context) => badgesIn(context).glance(),
   mount: (panel, context) => {
     const list = element('div', { className: 'notes' });
     panel.append(element('style', { textContent: TAB_STYLE }), list);

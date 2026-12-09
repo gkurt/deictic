@@ -439,7 +439,8 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   pins are top right), in the first kind's colour, its card what they say, a click `open`s the Notes tab: each note, its
   place (`edit`), Make a task (the note into the tray as `notes`, then `open('tasks', …)`) and Delete pressed twice
   within `SURE`; and a drawer section (`section`, read `SETTLE` after the page starts, for its count), a row per note
-  whose element the page shows, lighting it and opening its tab. The composer shows a tray note as a chip (`.chip.note`, opening the editor), and a task attaches it as
+  whose element the page shows, lighting it and opening its tab; the tags are `badgesIn`'s, one set per overlay that
+  pointing and the pointer on that section each `glance`, a row's `hot` showing its tag's card. The composer shows a tray note as a chip (`.chip.note`, opening the editor), and a task attaches it as
   `Op.notes` (`Noted`), labelled `deictic.comment.N` (`notedLine`: `TODO(ana) src/App.tsx:11: what it says`), its words
   `See the note` where none were typed; `deictic task` says it, and to take the comment out once it's done.
   `test/notes.test.ts`.
