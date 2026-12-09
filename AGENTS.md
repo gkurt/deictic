@@ -222,7 +222,7 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   counted per element, read again when its `class` or `style` changes, and `unshaded(task)` runs `dom()`'s drawing
   without it), as the ring, `CLEAR` off, could be its parent's as well. One a filter would move the children of
   (`shadeable`: a fixed descendant, an absolute one whose `offsetParent` is outside it, or more than `LOOKED` inside) has
-  an edge on its box instead (`.edge`, `edgeOn`), as has every one without `glow`: a shadow on text glows on each letter. The light glides from one element to the
+  a dashed edge on its box instead (`.edge`, an `outline`, `edgeOn`), as has every one without `glow`: a shadow on text glows on each letter. The light glides from one element to the
   next, by CSS transitions that only `.glide` turns on. Held, the ring and the line to the popup are SVG strokes (`.lit`,
   followed each frame; `CLEAR` pixels off the element, so a border tried on it shows apart from the ring; the line is
   drawn out with a light along it, CSS, once), with wide faint strokes

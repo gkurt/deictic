@@ -140,18 +140,19 @@ export const STYLE = `
     inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
 .aim.glow .ring { box-shadow: 0 0 0 4px rgb(18 179 88 / 0.14), 0 0 32px rgb(18 179 88 / 0.5), inset 0 0 24px rgb(18 179 88 / 0.1); }
-.aim.glow .edge { box-shadow: 0 0 0 1.5px var(--deictic-accent), 0 0 8px 1px rgb(18 179 88 / 0.6); }
-.lit.glow .edge { box-shadow: 0 0 0 1px rgb(18 179 88 / 0.5), 0 0 8px 1px rgb(18 179 88 / 0.45); }
+.aim.glow .edge { box-shadow: 0 0 8px 1px rgb(18 179 88 / 0.6); }
+.lit.glow .edge { box-shadow: 0 0 8px 1px rgb(18 179 88 / 0.45); }
 .lit:not(.glow) .halo { display: none; }
-/* The element's own edge, a line on its box, for one that can't have a shadow of its own (shade.ts). */
+/* The element's own edge, a dashed line just outside its box (an outline follows its corners), for one that has no
+   shadow of its own (shade.ts): every one without the glow. */
 .edge[hidden] { display: none; }
 .edge {
   position: absolute;
   box-sizing: border-box;
-  box-shadow: 0 0 0 1.5px var(--deictic-accent);
+  outline: 1.5px dashed var(--deictic-accent);
 }
 /* Fainter under the popup: an outline or a ring tried on the element shows through it. */
-.lit .edge { box-shadow: 0 0 0 1px rgb(18 179 88 / 0.5); }
+.lit .edge { outline: 1px dashed rgb(18 179 88 / 0.5); }
 /* From the element's edges across the window: what it lines up with, anywhere on the page. */
 .guide { position: absolute; left: 0; top: 0; opacity: 0.35; }
 .guide.gx { width: 1px; height: 100%; background: linear-gradient(transparent, var(--deictic-accent) 20% 80%, transparent); }
