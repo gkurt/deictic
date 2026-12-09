@@ -1,33 +1,29 @@
 core:changelogs:
-  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### The light goes when the keys are let go\n\nThe light could stay on an element after you let go of the keys. That happened when the browser window or a frame inside the page didn't have the focus, or when the tasks drawer redrew a row while the pointer was on it. It now goes in both cases.\n"
-    filename: light-lets-go.md
-    v: 0.0.0
-  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### Folding the drawer closes the task open in it\n\nFolding the drawer while a task was open in it left the pill on the page, and the task's outline around its element, until the page was reloaded. Folding now closes the open task, so both go away.\n"
-    filename: fold-closes-item.md
+  - content: "---\npackages:\n  deictic:\n    type: minor\n---\n\n### `// TODO:` comments show on their elements, to make a task of or delete\n\nThe new notes plugin (`deictic/notes`, in `deicticRecommended()`) reads comments that start with a kind (`TODO`, `FIXME(ana): …`, `NOTE`, `MOCK`, or your own with `kinds`) as notes about the element written after them. Hold Alt and each one has a tag on its element; a click opens the Notes tab, where **Make a task** opens the Task tab with the note attached (`deictic.comment.1`) and **Delete** takes the comment out of the file, with Undo to put it back. The drawer lists the page's notes, each opening its tab.\n"
+    filename: source-notes.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - light-lets-go.md
-      - fold-closes-item.md
+      - source-notes.md
     id: npm:deictic
     updated: true
   - id: npm:site
     updated: false
-  - id: npm:example-slop
-    updated: false
   - id: npm:example-rspack
     updated: false
-  - id: npm:example-next
+  - id: npm:example-vite
     updated: false
   - id: npm:example-bun
     updated: false
-  - id: npm:example-vite
+  - id: npm:example-next
+    updated: false
+  - id: npm:example-slop
     updated: false
 npm:packages:
   - id: npm:deictic
   - id: npm:site
-  - id: npm:example-slop
   - id: npm:example-rspack
-  - id: npm:example-next
-  - id: npm:example-bun
   - id: npm:example-vite
+  - id: npm:example-bun
+  - id: npm:example-next
+  - id: npm:example-slop
