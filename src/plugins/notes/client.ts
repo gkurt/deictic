@@ -46,7 +46,10 @@ const PIN_STYLE = `
   flex-direction: column;
   gap: 6px;
   width: max-content;
-  max-width: 320px;
+  max-width: 360px;
+  /* The whole note, as notes are short: a long one is cut by the window, not by lines. */
+  max-height: 70vh;
+  overflow: hidden;
   padding: 8px 10px;
   border: 1px solid var(--deictic-line);
   border-radius: 6px;
@@ -61,9 +64,13 @@ const PIN_STYLE = `
 .note-pin.up .note-card { top: auto; bottom: calc(100% + 8px); }
 .note-badge:hover .note-card, .note-badge:focus-visible .note-card, .note-pin.hot .note-card { display: flex; }
 .note-card .where { font: 11px ui-monospace, monospace; color: var(--deictic-muted); }
-.note-card .one { display: flex; gap: 6px; align-items: baseline; }
-.note-card .one b { flex: none; font: 700 10px ui-monospace, monospace; color: var(--kind); }
-.note-card .one span { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; white-space: pre-wrap; }
+.note-card .one { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 6px; align-items: baseline; }
+.note-card .one b { font: 700 10px ui-monospace, monospace; color: var(--kind); }
+.note-card .one .by { font-weight: 400; color: var(--deictic-muted); }
+.note-card .one .says { white-space: pre-wrap; overflow-wrap: anywhere; }
+.note-card .one dl { grid-column: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 8px; margin: 2px 0 0; }
+.note-card .one dt { font: 11px ui-monospace, monospace; color: var(--deictic-muted); }
+.note-card .one dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 `;
 
 const TAB_STYLE = `
@@ -258,7 +265,16 @@ function badges(context: ClientContext, hot: () => string | undefined): { end: (
     for (const note of list.slice(0, SAID)) {
       const one = element('span', { className: 'one' });
       one.style.setProperty('--kind', colorOf(context, note.kind));
-      one.append(element('b', { textContent: note.kind }), element('span', { textContent: note.text || '(nothing said)' }));
+      // The whole note: who it's for, all it says, and its fields, as the Notes tab has them.
+      const kind = element('b', { textContent: note.kind });
+      if (note.by !== undefined) kind.append(element('span', { className: 'by', textContent: `(${note.by})` }));
+      one.append(kind, element('span', { className: 'says', textContent: note.text || '(nothing said)' }));
+      const fields = Object.entries(note.fields);
+      if (fields.length > 0) {
+        const dl = element('dl');
+        for (const [key, value] of fields) dl.append(element('dt', { textContent: key }), element('dd', { textContent: value }));
+        one.append(dl);
+      }
       card.append(one);
     }
     if (list.length > SAID) card.append(element('span', { className: 'where', textContent: `+${list.length - SAID} more` }));
