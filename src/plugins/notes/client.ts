@@ -4,6 +4,8 @@
  * they say, and a click opens the Notes tab on the element. The tab lists them: each with its place, which opens in the
  * editor, a task to make of it (the Task tab, the note in the tray for it to attach) and Delete, pressed twice.
  *
+ * The drawer lists the page's notes too, each opening the tab on its element.
+ *
  * In a layer of the overlay's root, which the popup's styles don't reach: so its styles are its own.
  */
 import { named, tell } from '#src/client/component.ts';
@@ -263,9 +265,62 @@ function badges(context: ClientContext): () => void {
   };
 }
 
+const SECTION_STYLE = `
+.note-row b { flex: none; font: 700 10px ui-monospace, monospace; color: var(--kind); }
+.note-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-row em { flex: none; margin-left: auto; font: 11px ui-monospace, monospace; font-style: normal; color: var(--deictic-muted); }
+`;
+
+/** How long after the page starts its notes are first read, in ms: for the drawer's count, once the page has settled. */
+const SETTLE = 1500;
+
+/** The drawer's section: a row for each note whose element the page shows, which lights it and opens the tab on it. */
+function section(context: ClientContext): HTMLElement {
+  const store = storeOf(context);
+  const it = document.createElement('section');
+  const list = div('drawer-rows');
+  it.append(element('style', { textContent: SECTION_STYLE }), element('h3', { textContent: 'Notes' }), list);
+  const draw = () => {
+    const shown = store.notes().flatMap((note) => {
+      const el = placed(note.place).find((one) => one.isConnected);
+      return el === undefined ? [] : [{ note, el }];
+    });
+    it.hidden = shown.length === 0;
+    it.dataset.count = String(shown.length);
+    list.replaceChildren(
+      ...shown.map(({ note, el }) => {
+        const opener = element('button', { type: 'button', className: 'drawer-open note-row', title: `${note.id}: open the Notes tab` });
+        opener.style.setProperty('--kind', colorOf(context, note.kind));
+        opener.append(
+          element('b', { textContent: note.kind }),
+          element('span', { textContent: note.text.split('\n', 1)[0] || '(nothing said)' }),
+          element('em', { textContent: tell(named(el)) }),
+        );
+        opener.addEventListener('click', () => {
+          context.light();
+          el.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+          context.open('notes', el);
+        });
+        opener.addEventListener('pointerenter', () => context.light(el));
+        opener.addEventListener('pointerleave', () => context.light());
+        const row = div('drawer-row');
+        row.append(opener);
+        return row;
+      }),
+    );
+  };
+  store.subscribe(draw);
+  draw();
+  setTimeout(() => store.load(), SETTLE);
+  return it;
+}
+
 export default defineClientPlugin<Model, Op>({
   name: 'notes',
   label: 'Notes',
+  setup: (context) => {
+    context.drawer.add(section(context));
+  },
   pointing: badges,
   mount: (panel, context) => {
     const list = element('div', { className: 'notes' });

@@ -427,7 +427,7 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   `test/react.test.ts`.
 - `src/plugins/notes/`: notes in the source (`deictic/notes`; in `deicticRecommended()`, not in the site's build, whose
   page has no source). `find.ts`: `notesIn(file, code, kinds)`, the comments of a JSX module that start with a kind
-  (`TODO`, `FIXME(ana): …`; `KINDS` and the `kinds` option, each kind's colour, `false` leaving one out), line
+  (`TODO`, `FIXME(ana): …`, `MOCK`; `KINDS` and the `kinds` option, each kind's colour, `false` leaving one out), line
   comments one under another as one, `@key value` lines as `fields`; each about the host element written right after it
   (only a `return`, `(` or `<>` between) or else the innermost one around it, a component's tag passed over for that.
   A JSX comment's braces are the note's. `removal` is what Delete takes away: the line where nothing else is on it.
@@ -437,7 +437,8 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   removes it, so Undo puts it back. `client.ts`: `pointing` puts a tag on each element with notes, top left (the tasks'
   pins are top right), in the first kind's colour, its card what they say, a click `open`s the Notes tab: each note, its
   place (`edit`), Make a task (the note into the tray as `notes`, then `open('tasks', …)`) and Delete pressed twice
-  within `SURE`. The composer shows a tray note as a chip (`.chip.note`, opening the editor), and a task attaches it as
+  within `SURE`; and a drawer section (`section`, read `SETTLE` after the page starts, for its count), a row per note
+  whose element the page shows, lighting it and opening its tab. The composer shows a tray note as a chip (`.chip.note`, opening the editor), and a task attaches it as
   `Op.notes` (`Noted`), labelled `deictic.comment.N` (`notedLine`: `TODO(ana) src/App.tsx:11: what it says`), its words
   `See the note` where none were typed; `deictic task` says it, and to take the comment out once it's done.
   `test/notes.test.ts`.

@@ -2,7 +2,7 @@
  * `deictic/notes`: notes in the source, shown on the page. A comment that starts with a kind (`// TODO: …`,
  * `{/* FIXME(ana): … *\/}`, `/* NOTE: … *\/`) is a note about the element written right after it, or else the host
  * element it's inside. What follows the kind is what it says; `(…)` after the kind is who or what it's for, and a
- * line of `@key value` under it a field. The kinds are `TODO`, `FIXME`, `BUG`, `HACK`, `XXX` and `NOTE`, and the
+ * line of `@key value` under it a field. The kinds are `TODO`, `FIXME`, `BUG`, `HACK`, `XXX`, `NOTE` and `MOCK` (what stands in for the real thing), and the
  * project's own (`kinds`).
  *
  * While a shortcut's keys are held, each element with a note has a badge on its top left corner, in its kind's
@@ -65,6 +65,7 @@ export const KINDS: Readonly<Record<string, string>> = {
   HACK: '#fbbf24',
   XXX: '#fbbf24',
   NOTE: '#c084fc',
+  MOCK: '#2dd4bf',
 };
 
 /** What the page half gets: each kind's colour. */

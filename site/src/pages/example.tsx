@@ -80,6 +80,7 @@ export function Example() {
             </ul>
           </section>
 
+          {/* MOCK: hard-coded until the stats API is in */}
           <section className="grid grid-cols-3 gap-4">
             {stats.map((s) => (
               <div key={s.label} className="rounded-xl bg-zinc-100 p-4 dark:bg-zinc-900">

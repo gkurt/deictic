@@ -381,7 +381,8 @@ return (
 Hold **Alt** and each element with a note has a tag on its top left corner, in its kind's colour; the pointer on it
 shows what the notes say, and a click opens the **Notes** tab: each note with its place (a click opens it in your
 editor), **Make a task**, which opens the Task tab with the note attached, and **Delete**, pressed twice, which takes
-the comment out of the file. Undo puts it back.
+the comment out of the file. Undo puts it back. The drawer lists the page's notes under **Notes**, each lighting
+its element under the pointer and opening its tab with a click.
 
 What follows the kind is what the note says, and its lines under it, but those that read `@key value`, which are its
 fields. `(…)` after the kind is who or what it's for. Line comments one under another are one note. A comment that
@@ -389,7 +390,7 @@ isn't right before an element (only a `return`, a `(` or a `<>` between them) no
 shown; nor is one before a component's tag (`<Card />`), which the page has no mark of: it's the element around it's.
 JSX modules only.
 
-The kinds are `TODO`, `FIXME`, `BUG`, `HACK`, `XXX` and `NOTE`, matched as written at a comment's start. Add your own,
+The kinds are `TODO`, `FIXME`, `BUG`, `HACK`, `XXX`, `NOTE` and `MOCK` (data or a stand-in to replace with the real thing), matched as written at a comment's start. Add your own,
 each with its colour, or leave one out:
 
 ```ts
