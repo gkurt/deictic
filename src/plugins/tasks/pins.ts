@@ -9,7 +9,7 @@
  * In a layer of the overlay's root, which the tab's own styles don't reach once it's closed: so its styles are its own.
  */
 import { named, tell } from '#src/client/component.ts';
-import { div, place, reduced, sameAs } from '#src/client/dom.ts';
+import { div, place, sameAs } from '#src/client/dom.ts';
 import type { ClientContext, Point } from '#src/index.ts';
 
 import { drawerOf } from './drawer.ts';
@@ -25,10 +25,10 @@ const STYLE = `
 .pin.blocked { --pin: #fbbf24; }
 .pin[hidden] { display: none; }
 .pin.spot, .pin.spot:has(.pin-badge:hover, .pin-badge:focus-visible) { border: 0; box-shadow: none; }
-.pin:has(.pin-badge:hover, .pin-badge:focus-visible), .pin.hot { z-index: 2147483647; border-color: var(--pin); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 18%, transparent); }
+.pin:has(.pin-badge:hover, .pin-badge:focus-visible), .pin.hot { z-index: 2147483647; border-color: var(--pin); }
 /* Their glows only with deictic's glow option, as the light's own. */
-.pins.glow .pin:has(.pin-badge:hover, .pin-badge:focus-visible), .pins.glow .pin.hot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 18%, transparent), 0 0 28px color-mix(in srgb, var(--pin) 45%, transparent); }
-.pins.glow .pin-badge { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 22%, transparent), 0 0 18px color-mix(in srgb, var(--pin) 60%, transparent), 0 4px 12px rgb(0 0 0 / 0.4); }
+.pins.glow .pin:has(.pin-badge:hover, .pin-badge:focus-visible), .pins.glow .pin.hot { box-shadow: 0 0 28px color-mix(in srgb, var(--pin) 45%, transparent); }
+.pins.glow .pin-badge { box-shadow: 0 0 18px color-mix(in srgb, var(--pin) 60%, transparent), 0 4px 12px rgb(0 0 0 / 0.4); }
 /* A drop, its point on the element's corner. */
 .pin-badge {
   position: absolute;
@@ -45,7 +45,7 @@ const STYLE = `
   font-variant-numeric: tabular-nums;
   color: #09090b;
   background: var(--pin);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 22%, transparent), 0 4px 12px rgb(0 0 0 / 0.4);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
   pointer-events: auto;
   cursor: pointer;
 }
@@ -67,8 +67,7 @@ const STYLE = `
   font: 12px/1.4 system-ui, sans-serif;
   text-align: left;
   color: var(--deictic-fg);
-  background: rgb(24 24 27 / 0.9);
-  backdrop-filter: blur(16px) saturate(1.6);
+  background: #18181b;
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
   cursor: pointer;
 }
@@ -85,16 +84,6 @@ const STYLE = `
 .pin-task i.waiting { border-style: dotted; }
 .pin-task em { flex: none; font-style: normal; color: var(--deictic-muted); }
 .pin-more { color: var(--deictic-muted); }
-@media (prefers-reduced-motion: no-preference) {
-  .pin { animation: deictic-pin-area 0.3s ease-out backwards; }
-  .pin-badge { animation: deictic-pin 0.34s cubic-bezier(0.2, 0.9, 0.25, 1.4) backwards; animation-delay: inherit; transform-origin: 0 100%; }
-}
-@keyframes deictic-pin-area {
-  from { opacity: 0; }
-}
-@keyframes deictic-pin {
-  from { opacity: 0; scale: 0.2; }
-}
 `;
 
 /** How long the pins outlast what showed them, in ms: the popup opens a moment after the pointing that led to it ends. */
@@ -152,7 +141,6 @@ export function pinsIn(context: ClientContext): Pins {
     badge.append(count, card);
     box.append(badge);
     // One after another, as they come: where motion is reduced there's no animation to delay.
-    if (!reduced()) box.style.animationDelay = `${Math.min(pins.size, 12) * 30}ms`;
     const pin: Pin = { place: at, ...(spot === undefined ? {} : { at: spot }), el, box, badge, count, card, tasks: [] };
     // In the drawer, where a task is read and changed: the popup is for a new one.
     badge.addEventListener('click', () => drawerOf(context).open(pin.tasks));

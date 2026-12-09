@@ -214,7 +214,7 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
 - `src/client/lighting.ts`: what's drawn on the page itself, `spotlight(root)`, a `Lighting`: `point` (what's under
   the pointer while a shortcut's keys are held; not `glide` where the page scrolled), `hide`, and `hold(element, panel, at?, pointed?)`
   (the popup's element, for as long as it's open, or with `at` a circle of `SPOT` around that point of it: `spotOf`). It dims the page around the element with one shadow (`.veil`, under
-  annotations' marks), and draws a ring, guides from its edges across the window and a caption (`.aim`), which names what's under
+  annotations' marks), and draws a ring and a caption (`.aim`), which names what's under
   the pointer inside the element, where it differs, by its tag (`› span`), and is never wider than the window. What's under the pointer
   (`pointed`, else the element itself) has, with `glow`, a drop shadow
   (`shade(el, glow)`, in `shade.ts`: `filter: drop-shadow(…)` after its own filter, so it follows what the element draws, as an
@@ -224,8 +224,7 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   (`shadeable`: a fixed descendant, an absolute one whose `offsetParent` is outside it, or more than `LOOKED` inside) has
   a dashed edge on its box instead (`.edge`, an `outline`, `edgeOn`), as has every one without `glow`: a shadow on text glows on each letter. The light glides from one element to the
   next, by CSS transitions that only `.glide` turns on. Held, the ring and the line to the popup are SVG strokes (`.lit`,
-  followed each frame; `CLEAR` pixels off the element, so a border tried on it shows apart from the ring; the line is
-  drawn out with a light along it, CSS, once), with wide faint strokes
+  followed each frame; `CLEAR` pixels off the element, so a border tried on it shows apart from the ring), with wide faint strokes
   for a glow and no filter. The glows (the ring's, the shadow's, the edge's, those strokes) are only with `deictic({ glow: true })`
   (`StartOptions.glow`, `.aim.glow`, `.lit.glow`), and the rest only with it too: the overlay's host has `glow` then, so a style in the root, deictic's or a plugin's, glows
   with `:host([glow])` (the popup's halo, a drawer row's unread mark), and a page half reads `context.glow` (the tasks'
@@ -277,7 +276,7 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   shortcut opens it at a tab with `areas: true` (tasks) where the one used last isn't; keys let go first, or Esc, drop
   it. `spotOf` lights an area as its box. On an element that's not on the page (back from `away`, where the page moved on or
   another loaded) it opens in the middle, nothing lit, its bar saying `not on this page`. The popup is
-  glass, its tabs pills, the tag in its bar; `keepInView` puts it to the element's right or left where there's room
+  flat and solid (nothing animates as it opens, and nothing of deictic's is glass), its tabs pills, the tag in its bar; `keepInView` puts it to the element's right or left where there's room
   (`APART` from it, level with its top, as tall as the window lets it be), else below or above.
   The shown tab is marked by `.thumb`, a pill behind it, slid to the next. `openPopup(element, { tab })` opens it over the page as deictic's shortcut does, for a page's own gesture (the
   homepage demo's plain click). As it opens over the page and as it closes, the page hears `deictic:open`

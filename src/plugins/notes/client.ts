@@ -33,7 +33,7 @@ const PIN_STYLE = `
   letter-spacing: 0.04em;
   color: #09090b;
   background: var(--note);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--note) 22%, transparent), 0 4px 12px rgb(0 0 0 / 0.4);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
   pointer-events: auto;
   cursor: pointer;
 }
@@ -54,8 +54,7 @@ const PIN_STYLE = `
   letter-spacing: normal;
   text-align: left;
   color: #f4f4f5;
-  background: rgb(24 24 27 / 0.92);
-  backdrop-filter: blur(16px) saturate(1.6);
+  background: #18181b;
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
 }
 .note-pin.left .note-card { left: auto; right: 0; }
@@ -65,12 +64,6 @@ const PIN_STYLE = `
 .note-card .one { display: flex; gap: 6px; align-items: baseline; }
 .note-card .one b { flex: none; font: 700 10px ui-monospace, monospace; color: var(--kind); }
 .note-card .one span { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; white-space: pre-wrap; }
-@media (prefers-reduced-motion: no-preference) {
-  .note-badge { animation: deictic-note 0.3s cubic-bezier(0.2, 0.9, 0.25, 1.4) backwards; animation-delay: inherit; transform-origin: 100% 100%; }
-}
-@keyframes deictic-note {
-  from { opacity: 0; scale: 0.2; }
-}
 `;
 
 const TAB_STYLE = `
@@ -241,7 +234,6 @@ function badges(context: ClientContext, hot: () => string | undefined): { end: (
         const box = div('note-pin');
         const badge = element('button', { type: 'button', className: 'note-badge' });
         box.append(badge);
-        if (!reduced()) box.style.animationDelay = `${Math.min(pins.size, 12) * 30}ms`;
         const made: Pin = { el, box, badge };
         badge.addEventListener('click', () => context.open('notes', made.el));
         pin = made;

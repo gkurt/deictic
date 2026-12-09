@@ -32,13 +32,9 @@ export const STYLE = `
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 24px 64px -12px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.08);
   font: 13px/1.4 system-ui, sans-serif;
   color: var(--deictic-fg);
-  background: linear-gradient(rgb(39 39 42 / 0.9), rgb(24 24 27 / 0.94));
-  backdrop-filter: blur(24px) saturate(1.8);
+  background: #18181b;
 }
 .panel.pinned { position: relative; z-index: auto; width: min(440px, 100%); max-height: none; }
-@keyframes deictic-in {
-  from { opacity: 0; translate: 0 4px; }
-}
 .head {
   position: relative;
   display: flex;
@@ -153,10 +149,6 @@ export const STYLE = `
 }
 /* Fainter under the popup: an outline or a ring tried on the element shows through it. */
 .lit .edge { outline: 1px dashed rgb(18 179 88 / 0.5); }
-/* From the element's edges across the window: what it lines up with, anywhere on the page. */
-.guide { position: absolute; left: 0; top: 0; opacity: 0.35; }
-.guide.gx { width: 1px; height: 100%; background: linear-gradient(transparent, var(--deictic-accent) 20% 80%, transparent); }
-.guide.gy { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, var(--deictic-accent) 20% 80%, transparent); }
 .caption {
   position: absolute;
   left: -1.5px;
@@ -170,8 +162,7 @@ export const STYLE = `
   font: 12px/20px ui-monospace, monospace;
   white-space: nowrap;
   color: var(--deictic-fg);
-  background: rgb(24 24 27 / 0.86);
-  backdrop-filter: blur(12px) saturate(1.6);
+  background: #18181b;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
   /* Never wider than the window, which it's then moved into: the file's path is what's cut. */
   box-sizing: border-box;
@@ -188,17 +179,8 @@ export const STYLE = `
 .lit svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--deictic-accent); stroke-linecap: round; }
 .lit .halo { stroke-width: 7; opacity: 0.16; }
 .lit .lock, .lit .tether { stroke-width: 1.5; }
-.lit .flow { stroke: #eafff3; stroke-width: 2; opacity: 0; }
 .lit circle { fill: var(--deictic-accent); stroke: none; }
 .lit:not(.tied) path, .lit:not(.tied) circle { display: none; }
-.pulse {
-  position: fixed;
-  z-index: 2147483646;
-  box-sizing: border-box;
-  pointer-events: none;
-  outline: 2px solid var(--deictic-accent);
-  animation: deictic-pulse 0.5s ease-out forwards;
-}
 @media (prefers-reduced-motion: no-preference) {
   .head .thumb.moves { transition: left 0.22s cubic-bezier(0.3, 0.7, 0.2, 1), width 0.22s cubic-bezier(0.3, 0.7, 0.2, 1); }
   /* The light goes from one element to the next, not out and on again. */
@@ -210,25 +192,6 @@ export const STYLE = `
     transition: left 0.24s cubic-bezier(0.3, 0.7, 0.2, 1), top 0.24s cubic-bezier(0.3, 0.7, 0.2, 1),
       width 0.24s cubic-bezier(0.3, 0.7, 0.2, 1), height 0.24s cubic-bezier(0.3, 0.7, 0.2, 1), border-radius 0.24s;
   }
-  .aim.glide .guide { transition: translate 0.24s cubic-bezier(0.3, 0.7, 0.2, 1); }
-  .panel:not(.pinned) { animation: deictic-rise 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.1) backwards; }
-  /* Once, as the popup opens: the line drawn out to the popup, with a light along it. */
-  .lit .tether, .lit path.halo { stroke-dasharray: 1; animation: deictic-draw 0.4s 0.1s ease-out backwards; }
-  .lit .flow { stroke-dasharray: 0.14 1; animation: deictic-flow 0.8s 0.45s ease-out; }
-  .lit circle:last-of-type { animation: deictic-in 0.2s 0.45s backwards; }
-}
-@keyframes deictic-rise {
-  from { opacity: 0; scale: 0.94; filter: blur(6px); }
-}
-@keyframes deictic-draw {
-  from { stroke-dashoffset: 1; }
-}
-@keyframes deictic-flow {
-  from { stroke-dashoffset: 0.14; opacity: 1; }
-  to { stroke-dashoffset: -1; opacity: 0; }
-}
-@keyframes deictic-pulse {
-  to { outline-offset: 14px; outline-color: transparent; }
 }
 /* The tool panel (tools.ts): the plugins' tools in a bar on an edge of the window, there while it's of use. */
 .tool-panel {
@@ -242,8 +205,7 @@ export const STYLE = `
   border-radius: 12px;
   font: 13px/1.4 system-ui, sans-serif;
   color: var(--deictic-fg);
-  background: linear-gradient(rgb(39 39 42 / 0.92), rgb(24 24 27 / 0.96));
-  backdrop-filter: blur(24px) saturate(1.8);
+  background: #18181b;
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.08);
   user-select: none;
   opacity: 0;
@@ -290,8 +252,7 @@ export const STYLE = `
   border-radius: 12px;
   font: 12px/1.4 system-ui, sans-serif;
   color: var(--deictic-fg);
-  background: linear-gradient(rgb(39 39 42 / 0.92), rgb(24 24 27 / 0.96));
-  backdrop-filter: blur(24px) saturate(1.8);
+  background: #18181b;
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.08);
   opacity: 0;
   visibility: hidden;
@@ -335,7 +296,7 @@ export const STYLE = `
   font: 13px/1.4 system-ui, sans-serif;
   color: var(--deictic-fg);
 }
-.lb-backdrop { position: absolute; inset: 0; background: rgb(9 9 11 / 0.72); backdrop-filter: blur(2px); }
+.lb-backdrop { position: absolute; inset: 0; background: rgb(9 9 11 / 0.72); }
 .lb-stage {
   position: relative;
   display: flex;

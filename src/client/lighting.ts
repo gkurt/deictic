@@ -2,15 +2,14 @@
  * What the overlay draws on the page itself: the element under the pointer while a shortcut's keys are held, and
  * the one the popup is open on.
  *
- * It uses the whole page: it dims around the element, which stays lit in a ring, with guides from its edges across
- * the window and a caption saying what it is. The light glides from one element to the next. While the popup is
+ * It uses the whole page: it dims around the element, which stays lit in a ring, with a caption saying what it is. The light glides from one element to the next. While the popup is
  * open the element stays lit, tied to the popup by a line that follows both. Nothing here takes the pointer, and
  * the page comes back to full light once the pointer has been out on it a moment.
  */
 import type { Point, Tag, Target } from '#src/index.ts';
 
 import { named } from './component.ts';
-import { div, place, reduced } from './dom.ts';
+import { div, place } from './dom.ts';
 import { shade } from './shade.ts';
 
 /** What's pointed at while a shortcut's keys are held. */
@@ -79,12 +78,11 @@ const GLIDE = 240;
 /** How far from a corner the line to the popup starts and ends, in pixels. */
 const INSET = 22;
 
-// The ring and the line, drawn as strokes: a dash can run along a stroke (the line is drawn out to the popup, and
-// a light goes along it, once), which no border can. Wide faint strokes under them are the glow, as a filter over
-// the whole window would be drawn again with every frame of it.
+// The ring and the line, drawn as strokes. Wide faint strokes under them are the glow, as a filter over the whole
+// window would be drawn again with every frame of it.
 const LIT = `<svg aria-hidden="true">
 <rect class="halo"/><rect class="lock"/>
-<path class="halo" pathLength="1"/><path class="tether" pathLength="1"/><path class="flow" pathLength="1"/>
+<path class="halo"/><path class="tether"/>
 <circle r="3"/><circle r="3"/></svg>`;
 
 const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(n, high));
@@ -129,9 +127,8 @@ export function spotlight(root: ShadowRoot, glow = false): Lighting {
   const ring = div('ring');
   const caption = div('caption');
   ring.append(caption);
-  const guides = { left: div('guide gx'), right: div('guide gx'), top: div('guide gy'), bottom: div('guide gy') };
   const edge = div('edge');
-  aim.append(...Object.values(guides), edge, ring);
+  aim.append(edge, ring);
   root.append(veil, aim);
 
   let pointing = false;
@@ -175,10 +172,6 @@ export function spotlight(root: ShadowRoot, glow = false): Lighting {
       const picked = pointed ?? el;
       shadow(picked);
       if (shadowed?.end === undefined) edgeOn(edge, picked, picked === el ? box : picked.getBoundingClientRect());
-      guides.left.style.translate = `${r.left}px`;
-      guides.right.style.translate = `${r.right - 1}px`;
-      guides.top.style.translate = `0 ${r.top}px`;
-      guides.bottom.style.translate = `0 ${r.bottom - 1}px`;
       // The popup's element keeps the light while it's open: another pointed at then has the ring alone.
       if (!held) light(r, radius, glide);
 
@@ -242,12 +235,6 @@ export function spotlight(root: ShadowRoot, glow = false): Lighting {
       const unshade = at === undefined && glow ? shade(picked) : undefined;
       const edge = at === undefined && unshade === undefined ? div('edge') : undefined;
       if (edge !== undefined) lit.append(edge);
-      // A ring that leaves the element as the popup opens on it, once.
-      const pulse = reduced() ? undefined : div('pulse');
-      if (pulse !== undefined) {
-        root.append(pulse);
-        pulse.addEventListener('animationend', () => pulse.remove());
-      }
 
       let frame = 0;
       let was: string | undefined;
@@ -271,10 +258,6 @@ export function spotlight(root: ShadowRoot, glow = false): Lighting {
         if (first) light(e, radius, true);
         else place(veil, e);
         veil.style.borderRadius = `${radius}px`;
-        if (first && pulse !== undefined) {
-          place(pulse, e);
-          pulse.style.borderRadius = `${radius}px`;
-        }
         first = false;
         if (edge !== undefined) edgeOn(edge, picked, picked === element ? box : picked.getBoundingClientRect());
         for (const rect of rects) {
@@ -319,7 +302,6 @@ export function spotlight(root: ShadowRoot, glow = false): Lighting {
         window.removeEventListener('pointermove', moved, true);
         lit.remove();
         unshade?.();
-        pulse?.remove();
         veil.classList.remove('lifted');
         dark();
       };
