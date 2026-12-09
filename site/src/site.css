@@ -10,12 +10,12 @@
   --muted: #5f6861;
   --line: #dde1d9;
   /* The signal as text: the fill is too light to read on paper. */
-  --signal-text: #0a7f3f;
-  --code-keyword: #7c3aed;
-  --code-string: #96580a;
-  --code-function: #0b62c4;
-  --code-value: #b3401e;
-  --code-type: #0f766e;
+  --signal-text: #1f744f;
+  --code-keyword: #6c5594;
+  --code-string: #845a0f;
+  --code-function: #32669a;
+  --code-value: #934c3a;
+  --code-type: #007570;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -25,12 +25,12 @@
     --fg: #eef1ec;
     --muted: #8a938c;
     --line: #232a25;
-    --signal-text: #3ddc7c;
-    --code-keyword: #b79cff;
-    --code-string: #e5b567;
-    --code-function: #6cb6ff;
-    --code-value: #ff9d76;
-    --code-type: #5fd3c4;
+    --signal-text: #82d2a8;
+    --code-keyword: #c5b3ea;
+    --code-string: #dcb783;
+    --code-function: #97c2f0;
+    --code-value: #ecac9b;
+    --code-type: #7ecfc9;
   }
 }
 
@@ -70,8 +70,8 @@ html {
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-line: var(--line);
-  --color-signal: #12b358;
-  --color-on-signal: #04130b;
+  --color-signal: #82d2a8;
+  --color-on-signal: #181b1f;
   --color-signal-text: var(--signal-text);
   --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
 }

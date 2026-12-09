@@ -45,10 +45,10 @@ export const replayPage = ({ player = '..', source }: ReplaySources = {}) => `<!
 <title>Recording · deictic</title>
 <link rel="stylesheet" href="${player}/player.css">
 <style>
-  :root { color-scheme: dark; --accent: #12b358; }
-  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: #18181b; color: #fafafa; font: 13px/1.4 system-ui, sans-serif; }
-  header { display: flex; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #3f3f46; }
-  header a { color: #a1a1aa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :root { color-scheme: dark; --accent: #82d2a8; --bg: #252629; --raised: #2f3033; --line: rgb(255 255 255 / 0.1); --fg: #edeef0; --muted: #a1a5ab; --warn: #eac586; --bad: #ec928b; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); font: 13px/1.4 system-ui, sans-serif; }
+  header { display: flex; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  header a { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #stage { flex: 1; display: flex; min-height: 0; }
   main { flex: 1; min-width: 0; display: flex; justify-content: center; align-items: flex-start; padding: 16px; }
   body.bare header { display: none; }
@@ -56,53 +56,53 @@ export const replayPage = ({ player = '..', source }: ReplaySources = {}) => `<!
   body.embed header { display: none; }
   body.embed main { padding: 0; }
   /* What the page logged and asked for, beside the replay: the window's height, its list scrolling in it. */
-  #log { display: none; flex: none; width: 340px; flex-direction: column; border-left: 1px solid #3f3f46; background: #1f1f23; }
+  #log { display: none; flex: none; width: 340px; flex-direction: column; border-left: 1px solid var(--line); background: var(--bg); }
   body.logged { height: 100vh; }
   body.logged #log { display: flex; }
   @media (max-width: 899px) { body.logged #log { display: none; } }
-  #log .filters { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid #3f3f46; }
-  #log .filters button { padding: 3px 8px; border: 1px solid #3f3f46; border-radius: 6px; background: none; color: #a1a1aa; font: inherit; font-size: 12px; cursor: pointer; }
-  #log .filters button[aria-pressed='true'] { color: #fafafa; background: #3f3f46; }
+  #log .filters { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid var(--line); }
+  #log .filters button { padding: 3px 8px; border: 1px solid var(--line); border-radius: 4px; background: none; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
+  #log .filters button[aria-pressed='true'] { color: var(--fg); background: var(--line); }
   #log ol { flex: 1; min-height: 0; overflow: auto; margin: 0; padding: 0; list-style: none; font: 12px/1.45 ui-monospace, monospace; }
-  #log li { border-bottom: 1px solid #2e2e33; border-left: 2px solid transparent; }
+  #log li { border-bottom: 1px solid var(--raised); border-left: 2px solid transparent; }
   #log li.ahead { opacity: 0.45; }
-  #log li.now { border-left-color: var(--accent); background: #27272a; }
-  #log li.warn .label { color: #fbbf24; }
-  #log li.bad .label, #log li.bad .text { color: #f87171; }
+  #log li.now { border-left-color: var(--accent); background: var(--raised); }
+  #log li.warn .label { color: var(--warn); }
+  #log li.bad .label, #log li.bad .text { color: var(--bad); }
   #log li > button { display: flex; gap: 8px; align-items: baseline; width: 100%; padding: 5px 8px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-  #log li > button:hover { background: #2e2e33; }
-  #log time { flex: none; color: #71717a; }
-  #log .label { flex: none; min-width: 4ch; color: #a1a1aa; }
+  #log li > button:hover { background: var(--raised); }
+  #log time { flex: none; color: var(--muted); }
+  #log .label { flex: none; min-width: 4ch; color: var(--muted); }
   #log .text { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
   #log li.open .text { display: block; white-space: pre-wrap; }
-  #log pre { margin: 0; padding: 2px 8px 8px calc(8px + 6ch + 8px); color: #a1a1aa; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #log pre { margin: 0; padding: 2px 8px 8px calc(8px + 6ch + 8px); color: var(--muted); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
   #log.no-console li.console, #log.no-network li.network, #log.no-react li.react, #log.only-bad li:not(.bad) { display: none; }
-  #log li.react .label { color: #58c4dc; }
-  #log li.react.warn .label { color: #fbbf24; }
-  #main .rr-player .rr-progress .slow-mark { position: absolute; top: -3px; width: 3px; height: 10px; margin-left: -1px; border-radius: 1px; background: #fbbf24; pointer-events: none; }
-  #main .rr-player .rr-progress .bad-mark { position: absolute; top: -3px; width: 3px; height: 10px; margin-left: -1px; border-radius: 1px; background: #f87171; pointer-events: none; }
+  #log li.react .label { color: #8fc1eb; }
+  #log li.react.warn .label { color: var(--warn); }
+  #main .rr-player .rr-progress .slow-mark { position: absolute; top: -3px; width: 3px; height: 10px; margin-left: -1px; border-radius: 1px; background: var(--warn); pointer-events: none; }
+  #main .rr-player .rr-progress .bad-mark { position: absolute; top: -3px; width: 3px; height: 10px; margin-left: -1px; border-radius: 1px; background: var(--bad); pointer-events: none; }
   body.embed #main .rr-player { box-shadow: none; border-radius: 0; }
   #marks { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 3; }
   #marks svg { position: absolute; left: 0; top: 0; overflow: visible; }
-  .problem { color: #f87171; padding: 16px; }
+  .problem { color: var(--bad); padding: 16px; }
   /* rrweb-player, in the dark of the rest of deictic. Its rules repeat Svelte's scoping class, so these start
      from #main, which outweighs any number of classes. */
-  #main .rr-player { background: #27272a; box-shadow: 0 12px 32px rgb(0 0 0 / 0.5); border-radius: 8px; overflow: hidden; }
+  #main .rr-player { background: var(--raised); box-shadow: 0 12px 32px rgb(0 0 0 / 0.5); border-radius: 8px; overflow: hidden; }
   body.bare #main .rr-player { box-shadow: none; border-radius: 0; }
   #main .rr-player .rr-player__frame { background: #fff; }
-  #main .rr-player .rr-controller { background: #18181b; border-top: 1px solid #3f3f46; border-radius: 0; }
-  #main .rr-player .rr-timeline__time { color: #a1a1aa; font: 12px ui-monospace, monospace; }
-  #main .rr-player .rr-progress { background: #3f3f46; border-color: #18181b; }
+  #main .rr-player .rr-controller { background: var(--bg); border-top: 1px solid var(--line); border-radius: 0; }
+  #main .rr-player .rr-timeline__time { color: var(--muted); font: 12px ui-monospace, monospace; }
+  #main .rr-player .rr-progress { background: var(--line); border-color: var(--bg); }
   #main .rr-player .rr-progress__step { background: color-mix(in srgb, var(--accent) 45%, transparent); }
   #main .rr-player .rr-progress__handler { background: var(--accent); }
-  #main .rr-player .rr-controller__btns button { color: #e4e4e7; }
-  #main .rr-player .rr-controller__btns button:disabled { color: #52525b; }
+  #main .rr-player .rr-controller__btns button { color: var(--fg); }
+  #main .rr-player .rr-controller__btns button:disabled { color: #5d6066; }
   #main .rr-player .rr-controller__btns button svg { fill: currentColor; }
-  #main .rr-player .rr-controller__btns button.active { color: #04130b; background: var(--accent); }
+  #main .rr-player .rr-controller__btns button.active { color: #181b1f; background: var(--accent); }
   #main .rr-player .rr-controller__btns button:active { background: color-mix(in srgb, var(--accent) 60%, transparent); }
-  #main .rr-player .switch .label { color: #e4e4e7; }
-  #main .rr-player .switch.disabled .label { color: #52525b; }
-  #main .rr-player .switch label:before { background: #52525b; }
+  #main .rr-player .switch .label { color: var(--fg); }
+  #main .rr-player .switch.disabled .label { color: #5d6066; }
+  #main .rr-player .switch label:before { background: #5d6066; }
   #main .rr-player .switch input:checked + label:before { background: var(--accent); }
 </style>
 <header>
@@ -230,8 +230,8 @@ export const replayPage = ({ player = '..', source }: ReplaySources = {}) => `<!
         autoPlay: !Number.isFinite(t) && clips.length === 0,
         showController: !bare,
         speedOption: [1, 2, 4, 8],
-        tags: { ${JSON.stringify(MARKS)}: '#12b358' },
-        inactiveColor: '#3f3f46',
+        tags: { ${JSON.stringify(MARKS)}: '#82d2a8' },
+        inactiveColor: '#3a3b3f',
         mouseTail: false,
         // A recorded canvas is drawn by rrweb's own script in the replay's frame, which then must run scripts
         // (the page's own were never recorded): only for a recording that has one.

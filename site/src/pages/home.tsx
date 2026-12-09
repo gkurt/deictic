@@ -76,8 +76,8 @@ function Light({ tag, box, shown }: { tag: Tag; box: Box; shown: boolean }) {
       )}
       style={{ ...box, borderRadius: CORNER[tag], boxShadow: LIGHT }}
     >
-      <span className="absolute bottom-[calc(100%+6px)] -left-px flex items-center gap-2 rounded-full border border-white/10 bg-zinc-900/90 py-0.5 pr-2.5 pl-0.5 font-mono text-[11px] leading-5 font-normal tracking-normal whitespace-nowrap text-zinc-100 shadow-lg backdrop-blur">
-        <span className="rounded-full bg-signal px-2 font-semibold text-on-signal">{`<${tag}>`}</span>
+      <span className="absolute bottom-[calc(100%+6px)] -left-px flex items-center gap-2 rounded-md border border-white/10 bg-[#252629] py-0.5 pr-2 pl-0.5 font-mono text-[11px] leading-5 font-normal tracking-normal whitespace-nowrap text-[#edeef0] shadow-lg">
+        <span className="rounded-[3px] bg-signal px-1.5 font-semibold text-on-signal">{`<${tag}>`}</span>
         {FILE}:{AT[tag].line}
       </span>
     </div>

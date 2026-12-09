@@ -34,7 +34,7 @@ test('says what a class sets, with the theme resolved', () => {
   expect(catalog.info(['text-sm', 'p-4', 'bg-signal', 'text-red-500', 'w-1/2', 'my-own'])).toEqual([
     { name: 'text-sm', known: true, value: '0.875rem' },
     { name: 'p-4', known: true, value: '1rem' },
-    { name: 'bg-signal', known: true, color: '#12b358', value: '#12b358' },
+    { name: 'bg-signal', known: true, color: '#82d2a8', value: '#82d2a8' },
     { name: 'text-red-500', known: true, color: 'oklch(63.7% 0.237 25.331)', value: 'oklch(63.7% 0.237 25.331)' },
     { name: 'w-1/2', known: true, value: '50%' },
     { name: 'my-own', known: false },
