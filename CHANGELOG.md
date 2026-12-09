@@ -1,3 +1,33 @@
+## deictic@0.17.1
+
+### The notes' tags show while the pointer is on the drawer's notes
+
+With the pointer on the drawer's **Notes**, every note's tag is on the page, and the row under the pointer shows its tag's card.
+
+### Less decoration on the page
+
+The popup opens without the pulse, the line drawn out with a light along it, or the rise. The task pins and note tags appear at once, with no bounce and no tinted halo. The popup, drawer, tool panel, caption and cards are solid instead of frosted glass. No guide lines run from what's pointed at across the window.
+
+### No green glow on the text of what's pointed at without `glow: true`
+
+Without the option, what's under the pointer gets a thin dashed edge around its box, not a drop shadow on what it draws, which glowed around every letter.
+
+### Nothing glows without `glow: true`
+
+The task pins' badges, the popup's green halo and the drawer's unread mark glowed whatever the `glow` option said; now they glow only with it, as the light does. A page half reads the option as `context.glow`, and a style in the overlay's root glows under `:host([glow])`.
+
+### A calmer look: chip corners, lighter surfaces, a softer palette
+
+The popup, drawer, tool panel and cards are a step lighter with a thin border and small corners, chips rather than pills. Every colour, the green accent first, has one lightness and a low chroma, and the notes' kinds and the recordings' replay page follow it. A panel styles itself with the new `--deictic-raised`, `--deictic-info`, `--deictic-warn` and `--deictic-shadow` beside the existing properties.
+
+### A note's field runs over several lines, and a key given twice keeps both
+
+A `@key value` field now runs on to the next field or a blank line, and a second `@needs` adds a line rather than replacing the first. Several `{/* … */}` comments before one element are each a note about it, not the element around it's.
+
+### The task pins show while the pointer is on the drawer's tasks
+
+With the pointer on the drawer's **Tasks**, the pins are on the page, and the row under the pointer shows its pin's card.
+
 ## deictic@0.17.0
 
 ### `// TODO:` comments show on their elements, to make a task of or delete

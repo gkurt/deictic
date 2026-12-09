@@ -1,29 +1,53 @@
 core:changelogs:
-  - content: "---\npackages:\n  deictic:\n    type: minor\n---\n\n### `// TODO:` comments show on their elements, to make a task of or delete\n\nThe new notes plugin (`deictic/notes`, in `deicticRecommended()`) reads comments that start with a kind (`TODO`, `FIXME(ana): …`, `NOTE`, `MOCK`, or your own with `kinds`) as notes about the element written after them. Hold Alt and each one has a tag on its element; a click opens the Notes tab, where **Make a task** opens the Task tab with the note attached (`deictic.comment.1`) and **Delete** takes the comment out of the file, with Undo to put it back. The drawer lists the page's notes, each opening its tab.\n"
-    filename: source-notes.md
+  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### The notes' tags show while the pointer is on the drawer's notes\n\nWith the pointer on the drawer's **Notes**, every note's tag is on the page, and the row under the pointer shows its tag's card.\n"
+    filename: notes-drawer-badges.md
+    v: 0.0.0
+  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### Less decoration on the page\n\nThe popup opens without the pulse, the line drawn out with a light along it, or the rise. The task pins and note tags appear at once, with no bounce and no tinted halo. The popup, drawer, tool panel, caption and cards are solid instead of frosted glass. No guide lines run from what's pointed at across the window.\n"
+    filename: less-decoration.md
+    v: 0.0.0
+  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### No green glow on the text of what's pointed at without `glow: true`\n\nWithout the option, what's under the pointer gets a thin dashed edge around its box, not a drop shadow on what it draws, which glowed around every letter.\n"
+    filename: text-glow.md
+    v: 0.0.0
+  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### Nothing glows without `glow: true`\n\nThe task pins' badges, the popup's green halo and the drawer's unread mark glowed whatever the `glow` option said; now they glow only with it, as the light does. A page half reads the option as `context.glow`, and a style in the overlay's root glows under `:host([glow])`.\n"
+    filename: pins-glow.md
+    v: 0.0.0
+  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### A calmer look: chip corners, lighter surfaces, a softer palette\n\nThe popup, drawer, tool panel and cards are a step lighter with a thin border and small corners, chips rather than pills. Every colour, the green accent first, has one lightness and a low chroma, and the notes' kinds and the recordings' replay page follow it. A panel styles itself with the new `--deictic-raised`, `--deictic-info`, `--deictic-warn` and `--deictic-shadow` beside the existing properties.\n"
+    filename: palette.md
+    v: 0.0.0
+  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### A note's field runs over several lines, and a key given twice keeps both\n\nA `@key value` field now runs on to the next field or a blank line, and a second `@needs` adds a line rather than replacing the first. Several `{/* … */}` comments before one element are each a note about it, not the element around it's.\n"
+    filename: note-fields.md
+    v: 0.0.0
+  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### The task pins show while the pointer is on the drawer's tasks\n\nWith the pointer on the drawer's **Tasks**, the pins are on the page, and the row under the pointer shows its pin's card.\n"
+    filename: tasks-drawer-pins.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - source-notes.md
+      - notes-drawer-badges.md
+      - less-decoration.md
+      - text-glow.md
+      - pins-glow.md
+      - palette.md
+      - note-fields.md
+      - tasks-drawer-pins.md
     id: npm:deictic
     updated: true
+  - id: npm:example-slop
+    updated: false
   - id: npm:site
-    updated: false
-  - id: npm:example-rspack
-    updated: false
-  - id: npm:example-vite
     updated: false
   - id: npm:example-bun
     updated: false
-  - id: npm:example-next
+  - id: npm:example-vite
     updated: false
-  - id: npm:example-slop
+  - id: npm:example-rspack
+    updated: false
+  - id: npm:example-next
     updated: false
 npm:packages:
   - id: npm:deictic
-  - id: npm:site
-  - id: npm:example-rspack
-  - id: npm:example-vite
-  - id: npm:example-bun
-  - id: npm:example-next
   - id: npm:example-slop
+  - id: npm:site
+  - id: npm:example-bun
+  - id: npm:example-vite
+  - id: npm:example-rspack
+  - id: npm:example-next
