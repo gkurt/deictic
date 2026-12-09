@@ -12,6 +12,7 @@ import type { ClientContext, LightboxItem } from '#src/index.ts';
 
 import { attachedOf, type Composer, COMPOSER_STYLE, composerIn, element, messageOf, PLAY } from './composer.ts';
 import type { Answer, Attached, Listed, Thread } from './index.ts';
+import { pinsIn } from './pins.ts';
 import { OVER, storeOf } from './store.ts';
 import { elementOf } from './which.ts';
 
@@ -177,7 +178,19 @@ export function drawerOf(context: ClientContext): TasksDrawer {
     if (lighting === undefined || lighting.isConnected) return;
     lighting = undefined;
     context.light();
+    pinsIn(context).hot(undefined);
   };
+  // The pins while the pointer is on the tasks, as while pointing: what a row is about, where it is. Let go as a task
+  // opens too, which takes the rows from under the pointer.
+  let glanced: (() => void) | undefined;
+  const unglance = () => {
+    glanced?.();
+    glanced = undefined;
+  };
+  section.addEventListener('pointerenter', () => {
+    glanced ??= pinsIn(context).glance();
+  });
+  section.addEventListener('pointerleave', unglance);
   /** Lights a task's element on the page while the pointer is on what stands for it here. */
   const lights = (on: HTMLElement, task: () => Listed) => {
     on.addEventListener('pointerenter', () => {
@@ -200,8 +213,13 @@ export function drawerOf(context: ClientContext): TasksDrawer {
       element('span', { className: 'mark', ...(store.unread(task) ? { title: 'Unread' } : {}) }),
     );
     lights(row, () => task);
+    // Its pin's card, where the page has one: which of them the row is.
+    row.addEventListener('pointerenter', () => pinsIn(context).hot(task.id));
+    row.addEventListener('pointerleave', () => pinsIn(context).hot(undefined));
     row.addEventListener('click', () => {
       context.light();
+      pinsIn(context).hot(undefined);
+      unglance();
       view(task);
     });
     return row;

@@ -134,7 +134,8 @@ there's some); press the pill to open it again. It stays folded until then, or u
 
 - **Tasks**: every task of the channel still to do, oldest first, each with its state, who holds it, the element
   it's about and how many replies it has; the latest finished (completed or failed) are folded under them. A task of
-  another page says which. The pointer on a task lights its element on the page.
+  another page says which. The pointer on a task lights its element on the page, and the
+  pins are up while it's on the tasks, the task's own with its card.
 - A task opens in the drawer: its state, its words, what it has attached, what it came to, and its thread, each
   reply with what it attached. A file opens in the lightbox: a screenshot, a recording's replay, a voice note, an
   element's HTML as text. **Edit** changes the words and **Delete** cancels it, twice pressed, for a task no one has

@@ -497,7 +497,8 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   still that, so one with a new reply is back.
   `drawer.ts` is the tasks' section in the drawer (`drawerOf(context)`, added first): a row per task (state dot, title,
   state and who has it, what it's about as `tell(named())` or `<tag> on /page`, replies, an unread mark; the pointer on
-  it lights the element, `context.light`), the finished folded in a `details` ("N finished", and Archive all), the
+  it lights the element, `context.light`, and shows its pin's card, the pins' `hot`; the pins are up, `glance`, while
+  the pointer is on the section, let go as a row opens its task), the finished folded in a `details` ("N finished", and Archive all), the
   archived left out; `data-count` is what's still to do, `data-unread` what's unread. A row opens the task in the drawer
   (`context.drawer.show`): `.stands` (state, the board's link, Edit and a Delete pressed twice within `SURE` for an open
   one, Archive for a finished one), `.where` (the element, outlined on the page as `.task-about` while it's open, lit

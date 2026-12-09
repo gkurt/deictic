@@ -2,7 +2,8 @@
  * The page's tasks, each pinned where its element is: what's shown of them on the page itself, beside the Task
  * tab's list of one element's. A pin is the element's outline, faint, and a badge on its corner with how many
  * tasks are still to do there, in the colour of the furthest along, and a dot where one has something unread. They
- * show while a shortcut's keys are held and while the Task tab is open: a pin under the pointer reads its tasks, and
+ * show while a shortcut's keys are held, while the Task tab is open and while the pointer is on the drawer's tasks (a
+ * row's pin with its card): a pin under the pointer reads its tasks, and
  * a click opens them in the drawer.
  *
  * In a layer of the overlay's root, which the tab's own styles don't reach once it's closed: so its styles are its own.
@@ -24,9 +25,9 @@ const STYLE = `
 .pin.blocked { --pin: #fbbf24; }
 .pin[hidden] { display: none; }
 .pin.spot, .pin.spot:has(.pin-badge:hover, .pin-badge:focus-visible) { border: 0; box-shadow: none; }
-.pin:has(.pin-badge:hover, .pin-badge:focus-visible) { z-index: 2147483647; border-color: var(--pin); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 18%, transparent); }
+.pin:has(.pin-badge:hover, .pin-badge:focus-visible), .pin.hot { z-index: 2147483647; border-color: var(--pin); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 18%, transparent); }
 /* Their glows only with deictic's glow option, as the light's own. */
-.pins.glow .pin:has(.pin-badge:hover, .pin-badge:focus-visible) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 18%, transparent), 0 0 28px color-mix(in srgb, var(--pin) 45%, transparent); }
+.pins.glow .pin:has(.pin-badge:hover, .pin-badge:focus-visible), .pins.glow .pin.hot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 18%, transparent), 0 0 28px color-mix(in srgb, var(--pin) 45%, transparent); }
 .pins.glow .pin-badge { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pin) 22%, transparent), 0 0 18px color-mix(in srgb, var(--pin) 60%, transparent), 0 4px 12px rgb(0 0 0 / 0.4); }
 /* A drop, its point on the element's corner. */
 .pin-badge {
@@ -73,7 +74,7 @@ const STYLE = `
 }
 .pin.left .pin-card { left: auto; right: 0; }
 .pin.up .pin-card { top: auto; bottom: calc(100% + 8px); }
-.pin-badge:hover .pin-card, .pin-badge:focus-visible .pin-card { display: flex; }
+.pin-badge:hover .pin-card, .pin-badge:focus-visible .pin-card, .pin.hot .pin-card { display: flex; }
 .pin-where { font: 11px ui-monospace, monospace; color: var(--deictic-muted); }
 .pin-where b { color: var(--pin); }
 .pin-task { display: flex; gap: 6px; align-items: baseline; min-width: 0; }
@@ -110,6 +111,8 @@ const ALONG = ['blocked', 'claimed', 'ready', 'waiting'];
 export interface Pins {
   /** Shows them: every place's, to read under the pointer and open with a click. Answers what takes them away. */
   glance: () => () => void;
+  /** Shows the card of the pin a task is on, as though the pointer were on its badge (its row's in the drawer is); none for no card. */
+  hot: (task: string | undefined) => void;
 }
 
 interface Pin {
@@ -139,6 +142,7 @@ export function pinsIn(context: ClientContext): Pins {
   let leaving: ReturnType<typeof setTimeout> | undefined;
   const pins = new Map<string, Pin>();
   let frames = 0;
+  let hot: string | undefined;
 
   const pinOf = (at: string, el: Element, spot: Point | undefined): Pin => {
     const box = div('pin');
@@ -221,6 +225,7 @@ export function pinsIn(context: ClientContext): Pins {
     // An element rendered again is another: looked for now and then, not every frame.
     const look = frames++ % 20 === 0;
     for (const pin of pins.values()) {
+      pin.box.classList.toggle('hot', hot !== undefined && pin.tasks.some((t) => t.id === hot));
       if (!pin.el.isConnected && look && pin.tasks[0] !== undefined) pin.el = elementOf(pin.tasks[0]) ?? pin.el;
       const whole = pin.el.getBoundingClientRect();
       // A spot's is a box of no size at the spot: nothing to outline, and the badge's point is on it. An area's is
@@ -274,6 +279,10 @@ export function pinsIn(context: ClientContext): Pins {
   };
 
   const shown: Pins = {
+    hot: (task) => {
+      hot = task;
+      follow();
+    },
     glance: () => {
       glances++;
       sync();
