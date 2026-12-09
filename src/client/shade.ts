@@ -1,5 +1,6 @@
 /**
- * The lit element's own outline: a drop shadow of deictic's colour on the element itself, so it follows what the
+ * The lit element's own glow, with the `glow` option (without it, the overlay draws an edge on its box, as a shadow on
+ * text is a glow on every letter): a drop shadow of deictic's colour on the element itself, so it follows what the
  * element draws (its corners, a clip, a picture's shape, the text of one with no background, a child that hangs out
  * of its box), which no box drawn over it does.
  *
@@ -8,9 +9,8 @@
  */
 import { reduced } from './dom.ts';
 
-/** A crisp line around what the element draws, twice over as one alone is faint, and the glow after it, where it's asked for. */
-const SHADOW = 'drop-shadow(0 0 1px #12b358) drop-shadow(0 0 1px #12b358)';
-const GLOW = 'drop-shadow(0 0 5px rgb(18 179 88 / 0.8))';
+/** A crisp line around what the element draws, twice over as one alone is faint, and the glow after it. */
+const SHADOW = 'drop-shadow(0 0 1px #12b358) drop-shadow(0 0 1px #12b358) drop-shadow(0 0 5px rgb(18 179 88 / 0.8))';
 /** How many elements inside one are looked at before it's taken as too big to tell what a filter would move. */
 const LOOKED = 300;
 /** How long the shadow takes to come, in milliseconds. */
@@ -41,7 +41,7 @@ const shaded = new Map<Element, { held: number; on: (fade: boolean) => void; off
  * Shadows an element until what it answers is called, or answers nothing where it can't (`shadeable`). Counted: an
  * element shadowed twice, as pointed at and as the popup's, keeps its shadow until both let go.
  */
-export function shade(el: Element, glow = false): (() => void) | undefined {
+export function shade(el: Element): (() => void) | undefined {
   let entry = shaded.get(el);
   if (entry === undefined) {
     if (!shadeable(el)) return undefined;
@@ -55,8 +55,7 @@ export function shade(el: Element, glow = false): (() => void) | undefined {
       // After the element's own filter, which an animation of `filter` would otherwise take the place of.
       const own = getComputedStyle(el).filter;
       const from = own === '' ? 'none' : own;
-      const shadow = glow ? `${SHADOW} ${GLOW}` : SHADOW;
-      const to = from === 'none' ? shadow : `${from} ${shadow}`;
+      const to = from === 'none' ? SHADOW : `${from} ${SHADOW}`;
       animation = el.animate([{ filter: from }, { filter: to }], { duration: fade && !reduced() ? FADE : 0, fill: 'both' });
     };
     // Its classes or styles changed (a class tried in the Tailwind tab, which may be a filter): its own filter is

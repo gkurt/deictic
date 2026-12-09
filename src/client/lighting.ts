@@ -143,7 +143,7 @@ export function spotlight(root: ShadowRoot, glow = false): Lighting {
     // Not at once: a press hides what's pointed at and holds the same element in one go, whose shadow then stays.
     const { end } = shadowed ?? {};
     queueMicrotask(() => end?.());
-    shadowed = el === undefined ? undefined : { el, end: shade(el, glow) };
+    shadowed = el === undefined ? undefined : { el, end: glow ? shade(el) : undefined };
     edge.hidden = shadowed?.end !== undefined;
   };
   let said = '';
@@ -239,7 +239,7 @@ export function spotlight(root: ShadowRoot, glow = false): Lighting {
       // The element's own shadow, or else the edge of its box, where it's the element that's lit and not a spot of it.
       // On what was pointed at inside it, as while pointing.
       const picked = pointed?.isConnected === true ? pointed : element;
-      const unshade = at === undefined ? shade(picked, glow) : undefined;
+      const unshade = at === undefined && glow ? shade(picked) : undefined;
       const edge = at === undefined && unshade === undefined ? div('edge') : undefined;
       if (edge !== undefined) lit.append(edge);
       // A ring that leaves the element as the popup opens on it, once.
