@@ -245,7 +245,9 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   under the control, kept on screen, or beside it in a bar that runs down (`aria-orientation="vertical"`). Set `title`, never draw a tooltip of a panel's own. A control's keys
   (`aria-keyshortcuts`, `Control+Z`) are in its tip as keycaps after the words, and a tip of their own for a control
   whose text already names it: set that for a shortcut, never write it into the title.
-- `src/client/index.ts`: the overlay, in one shadow root (`style.ts`). Runs each page half's `setup`
+- `src/client/index.ts`: the overlay, in one shadow root (`style.ts`: its custom properties are the palette, one
+  lightness and a low chroma for every colour in `oklch`, surfaces a step up from the page's dark with a thin border,
+  chip corners; JS that colours a canvas or the page's own elements writes the same colours in hex). Runs each page half's `setup`
   first (a failing one is reported, `failed`, and the rest go on; so is one whose `mount` or `pointing` throws).
   `context.report` posts to `problem`, with the plugin's name, and says it in the console. `context.edit(place)` asks `open` through `send`, so it reaches a `standalone` server too. Each plugin with a `mount` is a tab in the popup.
   Lights the marked element under the pointer while a shortcut's keys are held (`lighting.ts`; on a pointer event's word alone for `DEAF` while another window or a frame has the keys, as their release isn't heard), shows the tool panel
@@ -276,7 +278,7 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   shortcut opens it at a tab with `areas: true` (tasks) where the one used last isn't; keys let go first, or Esc, drop
   it. `spotOf` lights an area as its box. On an element that's not on the page (back from `away`, where the page moved on or
   another loaded) it opens in the middle, nothing lit, its bar saying `not on this page`. The popup is
-  flat and solid (nothing animates as it opens, and nothing of deictic's is glass), its tabs pills, the tag in its bar; `keepInView` puts it to the element's right or left where there's room
+  flat and solid (nothing animates as it opens, and nothing of deictic's is glass), its tabs chips, the tag in its bar; `keepInView` puts it to the element's right or left where there's room
   (`APART` from it, level with its top, as tall as the window lets it be), else below or above.
   The shown tab is marked by `.thumb`, a pill behind it, slid to the next. `openPopup(element, { tab })` opens it over the page as deictic's shortcut does, for a page's own gesture (the
   homepage demo's plain click). As it opens over the page and as it closes, the page hears `deictic:open`

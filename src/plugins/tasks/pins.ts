@@ -21,8 +21,8 @@ const STYLE = `
 /* No box of its own, which its pins would stack in: each is under the popup, and the one pointed at over it, with its card. */
 .pins { display: contents; font: 12px/1.4 system-ui, sans-serif; color: var(--deictic-fg); }
 .pin { --pin: var(--deictic-accent); position: fixed; z-index: 2147483646; box-sizing: border-box; pointer-events: none; border: 1px solid color-mix(in srgb, var(--pin) 45%, transparent); border-radius: 6px; transition: border-color 0.15s, box-shadow 0.15s; }
-.pin.claimed { --pin: #60a5fa; }
-.pin.blocked { --pin: #fbbf24; }
+.pin.claimed { --pin: var(--deictic-info); }
+.pin.blocked { --pin: var(--deictic-warn); }
 .pin[hidden] { display: none; }
 .pin.spot, .pin.spot:has(.pin-badge:hover, .pin-badge:focus-visible) { border: 0; box-shadow: none; }
 .pin:has(.pin-badge:hover, .pin-badge:focus-visible), .pin.hot { z-index: 2147483647; border-color: var(--pin); }
@@ -40,18 +40,18 @@ const STYLE = `
   height: 22px;
   padding: 0 6px;
   border: 0;
-  border-radius: 11px 11px 11px 3px;
+  border-radius: 6px 6px 6px 2px;
   font: 700 12px/22px system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
-  color: #09090b;
+  color: #181b1f;
   background: var(--pin);
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
   pointer-events: auto;
   cursor: pointer;
 }
-.pin-badge:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pin-badge:focus-visible { outline: 2px solid var(--deictic-fg); outline-offset: 2px; }
 /* Something unread there: a dot on the badge's corner. */
-.pin.unread .pin-badge::after { content: ''; position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border: 2px solid #09090b; border-radius: 50%; background: #fff; }
+.pin.unread .pin-badge::after { content: ''; position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border: 2px solid var(--deictic-bg); border-radius: 50%; background: var(--deictic-fg); }
 .pin-card {
   position: absolute;
   left: 0;
@@ -62,13 +62,13 @@ const STYLE = `
   width: max-content;
   max-width: 300px;
   padding: 8px 10px;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: 10px;
+  border: 1px solid var(--deictic-line);
+  border-radius: 6px;
   font: 12px/1.4 system-ui, sans-serif;
   text-align: left;
   color: var(--deictic-fg);
-  background: #18181b;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  background: var(--deictic-bg);
+  box-shadow: var(--deictic-shadow);
   cursor: pointer;
 }
 .pin.left .pin-card { left: auto; right: 0; }
@@ -79,8 +79,8 @@ const STYLE = `
 .pin-task { display: flex; gap: 6px; align-items: baseline; min-width: 0; }
 .pin-task span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pin-task i { flex: none; align-self: center; box-sizing: border-box; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--deictic-muted); }
-.pin-task i.claimed { border-color: #60a5fa; background: #60a5fa; }
-.pin-task i.blocked { border-color: #fbbf24; background: #fbbf24; }
+.pin-task i.claimed { border-color: var(--deictic-info); background: var(--deictic-info); }
+.pin-task i.blocked { border-color: var(--deictic-warn); background: var(--deictic-warn); }
 .pin-task i.waiting { border-style: dotted; }
 .pin-task em { flex: none; font-style: normal; color: var(--deictic-muted); }
 .pin-more { color: var(--deictic-muted); }

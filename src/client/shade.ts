@@ -10,7 +10,8 @@
 import { reduced } from './dom.ts';
 
 /** A crisp line around what the element draws, twice over as one alone is faint, and the glow after it. */
-const SHADOW = 'drop-shadow(0 0 1px #12b358) drop-shadow(0 0 1px #12b358) drop-shadow(0 0 5px rgb(18 179 88 / 0.8))';
+// On the page's element, where the overlay's custom properties aren't: the accent, written out.
+const SHADOW = 'drop-shadow(0 0 1px #82d2a8) drop-shadow(0 0 1px #82d2a8) drop-shadow(0 0 5px rgb(130 210 168 / 0.8))';
 /** How many elements inside one are looked at before it's taken as too big to tell what a filter would move. */
 const LOOKED = 300;
 /** How long the shadow takes to come, in milliseconds. */

@@ -25,7 +25,7 @@ const STYLE = `
 .chip { display: inline-flex; align-items: stretch; border: 1px solid var(--deictic-line); border-radius: 4px; font: 12px/20px ui-monospace, monospace; }
 .chip.open { border-color: var(--deictic-accent); }
 .chip .name { display: inline-flex; align-items: center; gap: 5px; padding: 0 2px 0 6px; border: 0; border-radius: 3px 0 0 3px; font: inherit; }
-.chip button.name:hover { background: rgb(255 255 255 / 0.08); }
+.chip button.name:hover { background: var(--deictic-raised); }
 .chip .x { border: 0; padding: 0 5px; color: var(--deictic-muted); }
 .chip .x:hover { color: var(--deictic-problem); }
 /* A colour over a checker, so one that's part clear shows it. */
@@ -34,7 +34,7 @@ const STYLE = `
   width: 10px;
   height: 10px;
   border-radius: 2px;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  box-shadow: inset 0 0 0 1px var(--deictic-line);
   background: linear-gradient(var(--c), var(--c)), repeating-conic-gradient(#71717a 0 25%, #d4d4d8 0 50%) 0 0 / 6px 6px;
 }
 .hint { color: var(--deictic-muted); }
@@ -50,7 +50,7 @@ const STYLE = `
   font: 13px/1.4 system-ui, sans-serif;
   color: var(--deictic-fg);
   background: var(--deictic-bg);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+  box-shadow: var(--deictic-shadow);
 }
 .editor[hidden], .suggest[hidden] { display: none; }
 .editor .top { display: flex; align-items: center; gap: 4px; padding: 2px 2px 2px 8px; font: 12px ui-monospace, monospace; color: var(--deictic-muted); }
@@ -70,11 +70,11 @@ const STYLE = `
 .custom input[aria-invalid='true'] { border-color: var(--deictic-problem); }
 .suggest { max-height: 168px; overflow: auto; }
 .option { display: flex; align-items: center; gap: 6px; padding: 1px 6px; font: 12px/20px ui-monospace, monospace; cursor: pointer; }
-.option[aria-selected='true'] { background: rgb(255 255 255 / 0.1); }
+.option[aria-selected='true'] { background: var(--deictic-raised); }
 .option .hint { margin-left: auto; }
 .row { display: flex; gap: 6px; margin-top: 8px; justify-content: flex-end; align-items: center; }
 .states { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-.state { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 0 8px; border-radius: 999px; font: 12px/20px ui-monospace, monospace; color: var(--deictic-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.state { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 0 8px; border-radius: 4px; font: 12px/20px ui-monospace, monospace; color: var(--deictic-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .state[aria-pressed='true'] { border-color: var(--deictic-accent); color: var(--deictic-fg); }
 .state .dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--deictic-accent); }
 .note { margin: -2px 0 8px; font-size: 12px; color: var(--deictic-muted); }

@@ -579,6 +579,11 @@ export default defineClientPlugin<Model, Op>({
   server ends with its process, and nothing runs.
 - A change that isn't to a file answers `{ done: record }`, and the plugin's `undo` and `redo` get the record back.
 - Throw a `Refusal` for an op the plugin won't make. The panel shows its message.
+- A panel, and whatever the page half puts in the overlay's root, is styled with deictic's custom properties, so it
+  looks like the rest: `--deictic-bg` (a surface), `--deictic-raised` (a field or a row on it), `--deictic-line` (a
+  thin border), `--deictic-fg`, `--deictic-muted`, `--deictic-accent` and `--deictic-on-accent` (text on it),
+  `--deictic-info`, `--deictic-warn`, `--deictic-problem` and `--deictic-shadow`. Corners are a chip's: 4px for a
+  control, 6px for a card.
 - An edit's `file` names another file under the root than the element's (a catalog's entry). One that isn't there is
   made where every edit to it is at its start, `start: 0, end: 0`, and undo takes it away again.
 - `read` and `apply` get the element's source, or a `Refusal` saying why it isn't to be found (the file doesn't parse,

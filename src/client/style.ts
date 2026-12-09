@@ -4,22 +4,28 @@
  */
 export const STYLE = `
 :host {
-  --deictic-accent: #12b358;
-  --deictic-on-accent: #04130b;
-  --deictic-bg: #18181b;
-  --deictic-fg: #f4f4f5;
-  --deictic-muted: #a1a1aa;
-  --deictic-line: #3f3f46;
-  --deictic-problem: #f87171;
+  /* One lightness and a low chroma for every colour, so each sits with the text and the surfaces: the accent a soft
+     green, and the rest the states' (info, warn, problem) and the notes' kinds. */
+  --deictic-accent: oklch(0.8 0.1 160);
+  --deictic-on-accent: oklch(0.24 0.04 160);
+  --deictic-info: oklch(0.79 0.08 245);
+  --deictic-warn: oklch(0.84 0.09 80);
+  --deictic-problem: oklch(0.75 0.11 25);
+  /* A surface a step up from the page's dark, its edge a thin line, and a raised one inside it (a field, a row). */
+  --deictic-bg: oklch(0.27 0.006 265);
+  --deictic-raised: oklch(0.31 0.006 265);
+  --deictic-fg: oklch(0.95 0.003 265);
+  --deictic-muted: oklch(0.72 0.01 265);
+  --deictic-line: oklch(1 0 0 / 0.1);
+  --deictic-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
   all: initial;
   /* Inherited by everything in the root: a thumb and no track, on whatever the panel's background is. */
   scrollbar-color: var(--deictic-line) transparent;
 }
 /* The host takes no room in the page: everything in it is fixed, so nothing of deictic's moves or scrolls it. */
 :host(deictic-overlay) { display: contents; }
-/* Glass, over a page that's dimmed around what it's about. */
+/* A card over a page that's dimmed around what it's about. */
 .panel {
-  --deictic-line: rgb(255 255 255 / 0.14);
   position: fixed;
   z-index: 2147483647;
   width: min(440px, calc(100vw - 16px));
@@ -27,12 +33,12 @@ export const STYLE = `
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  border: 1px solid rgb(255 255 255 / 0.1);
-  border-radius: 14px;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 24px 64px -12px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  border: 1px solid var(--deictic-line);
+  border-radius: 8px;
+  box-shadow: var(--deictic-shadow);
   font: 13px/1.4 system-ui, sans-serif;
   color: var(--deictic-fg);
-  background: #18181b;
+  background: var(--deictic-bg);
 }
 .panel.pinned { position: relative; z-index: auto; width: min(440px, 100%); max-height: none; }
 .head {
@@ -48,22 +54,22 @@ export const STYLE = `
 .head .tab {
   position: relative;
   border: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 4px 10px;
   font-weight: 600;
   color: var(--deictic-muted);
 }
 .head .tab:hover { color: var(--deictic-fg); }
 .head .tab[aria-selected='true'] { color: var(--deictic-fg); }
-/* A pill behind the shown tab, slid to the next one shown. */
+/* A chip behind the shown tab, slid to the next one shown. */
 .head .thumb {
   position: absolute;
   left: 0;
   top: 8px;
   bottom: 6px;
-  border-radius: 8px;
-  background: rgb(255 255 255 / 0.1);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  border-radius: 4px;
+  background: var(--deictic-raised);
+  box-shadow: inset 0 0 0 1px var(--deictic-line);
   pointer-events: none;
 }
 .head .end { margin-left: auto; }
@@ -72,7 +78,7 @@ export const STYLE = `
   align-items: center;
   gap: 2px;
   padding: 0 10px 8px 12px;
-  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  border-bottom: 1px solid var(--deictic-line);
 }
 .bar .where {
   display: inline-flex;
@@ -112,7 +118,7 @@ export const STYLE = `
   pointer-events: none;
   border: 1.5px dashed var(--deictic-accent);
   border-radius: 4px;
-  background: rgb(18 179 88 / 0.08);
+  background: color-mix(in oklab, var(--deictic-accent) 10%, transparent);
 }
 .aim {
   position: fixed;
@@ -132,12 +138,13 @@ export const STYLE = `
 /* The glow is asked for (the glow option): the ring's, the edge's, the held ring's and its line's. */
 /* The popup's halo, with the rest of the glow. */
 :host([glow]) .panel {
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 24px 64px -12px rgb(0 0 0 / 0.55), 0 0 56px -12px rgb(18 179 88 / 0.35),
-    inset 0 1px 0 rgb(255 255 255 / 0.08);
+  box-shadow: var(--deictic-shadow), 0 0 56px -12px color-mix(in oklab, var(--deictic-accent) 35%, transparent);
 }
-.aim.glow .ring { box-shadow: 0 0 0 4px rgb(18 179 88 / 0.14), 0 0 32px rgb(18 179 88 / 0.5), inset 0 0 24px rgb(18 179 88 / 0.1); }
-.aim.glow .edge { box-shadow: 0 0 8px 1px rgb(18 179 88 / 0.6); }
-.lit.glow .edge { box-shadow: 0 0 8px 1px rgb(18 179 88 / 0.45); }
+.aim.glow .ring {
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--deictic-accent) 14%, transparent), 0 0 32px color-mix(in oklab, var(--deictic-accent) 50%, transparent);
+}
+.aim.glow .edge { box-shadow: 0 0 8px 1px color-mix(in oklab, var(--deictic-accent) 60%, transparent); }
+.lit.glow .edge { box-shadow: 0 0 8px 1px color-mix(in oklab, var(--deictic-accent) 45%, transparent); }
 .lit:not(.glow) .halo { display: none; }
 /* The element's own edge, a dashed line just outside its box (an outline follows its corners), for one that has no
    shadow of its own (shade.ts): every one without the glow. */
@@ -148,7 +155,7 @@ export const STYLE = `
   outline: 1.5px dashed var(--deictic-accent);
 }
 /* Fainter under the popup: an outline or a ring tried on the element shows through it. */
-.lit .edge { outline: 1px dashed rgb(18 179 88 / 0.5); }
+.lit .edge { outline: 1px dashed color-mix(in oklab, var(--deictic-accent) 55%, transparent); }
 .caption {
   position: absolute;
   left: -1.5px;
@@ -156,14 +163,14 @@ export const STYLE = `
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 3px 10px 3px 3px;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: 999px;
+  padding: 3px 8px 3px 3px;
+  border: 1px solid var(--deictic-line);
+  border-radius: 6px;
   font: 12px/20px ui-monospace, monospace;
   white-space: nowrap;
   color: var(--deictic-fg);
-  background: #18181b;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  background: var(--deictic-bg);
+  box-shadow: var(--deictic-shadow);
   /* Never wider than the window, which it's then moved into: the file's path is what's cut. */
   box-sizing: border-box;
   max-width: calc(100vw - 16px);
@@ -171,9 +178,9 @@ export const STYLE = `
 .caption > * { flex: none; }
 .caption .from { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .caption.below { top: calc(100% + 8px); bottom: auto; }
-.caption .tag { padding: 0 8px; border-radius: 999px; font-weight: 600; color: var(--deictic-on-accent); background: var(--deictic-accent); }
+.caption .tag { padding: 0 6px; border-radius: 3px; font-weight: 600; color: var(--deictic-on-accent); background: var(--deictic-accent); }
 .caption .dim { color: var(--deictic-muted); }
-.caption .opens { padding-left: 8px; border-left: 1px solid rgb(255 255 255 / 0.16); font: 600 12px/20px system-ui, sans-serif; color: var(--deictic-accent); }
+.caption .opens { padding-left: 8px; border-left: 1px solid var(--deictic-line); font: 600 12px/20px system-ui, sans-serif; color: var(--deictic-accent); }
 .lit { position: fixed; inset: 0; z-index: 2147483646; display: none; pointer-events: none; }
 .lit.shown { display: block; }
 .lit svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--deictic-accent); stroke-linecap: round; }
@@ -201,12 +208,12 @@ export const STYLE = `
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
-  border: 1px solid rgb(255 255 255 / 0.1);
-  border-radius: 12px;
+  border: 1px solid var(--deictic-line);
+  border-radius: 8px;
   font: 13px/1.4 system-ui, sans-serif;
   color: var(--deictic-fg);
-  background: #18181b;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  background: var(--deictic-bg);
+  box-shadow: var(--deictic-shadow);
   user-select: none;
   opacity: 0;
   visibility: hidden;
@@ -221,12 +228,12 @@ export const STYLE = `
 .tool-panel .grip { display: inline-flex; padding: 2px; color: var(--deictic-muted); cursor: grab; touch-action: none; }
 .tool-panel .grip:active { cursor: grabbing; }
 .tool-panel .grip svg { width: 16px; height: 16px; }
-.tool-panel .sep { align-self: stretch; width: 1px; background: rgb(255 255 255 / 0.12); }
+.tool-panel .sep { align-self: stretch; width: 1px; background: var(--deictic-line); }
 .tool-panel.vertical .sep { width: auto; height: 1px; }
 /* A group with nothing to show now (a plugin's, hidden) has no line of its own either. */
 .tool-panel .sep:has(+ [hidden]) { display: none; }
 .tool-panel [hidden] { display: none; }
-.tool-panel button.icon { width: 28px; height: 26px; border-radius: 6px; color: var(--deictic-fg); }
+.tool-panel button.icon { width: 28px; height: 26px; border-radius: 4px; color: var(--deictic-fg); }
 .tool-panel button.icon svg { width: 16px; height: 16px; }
 .tool-panel button[aria-pressed='true'], .tool-panel button[aria-pressed='true']:hover {
   color: var(--deictic-on-accent);
@@ -248,12 +255,12 @@ export const STYLE = `
   width: 296px;
   max-width: calc(100vw - 24px);
   max-height: calc(100vh - 24px);
-  border: 1px solid rgb(255 255 255 / 0.1);
-  border-radius: 12px;
+  border: 1px solid var(--deictic-line);
+  border-radius: 8px;
   font: 12px/1.4 system-ui, sans-serif;
   color: var(--deictic-fg);
-  background: #18181b;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 16px 40px -8px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  background: var(--deictic-bg);
+  box-shadow: var(--deictic-shadow);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.15s, visibility 0s 0.15s;
@@ -266,20 +273,20 @@ export const STYLE = `
 .drawer-view { gap: 8px; }
 .drawer-section h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font: 600 10px/1.4 system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--deictic-muted); }
 .drawer-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
-.drawer-row { display: flex; align-items: center; gap: 2px; padding-right: 4px; border: 1px solid rgb(255 255 255 / 0.08); border-radius: 8px; background: rgb(255 255 255 / 0.04); }
-.drawer-row:hover { border-color: rgb(255 255 255 / 0.16); }
+.drawer-row { display: flex; align-items: center; gap: 2px; padding-right: 4px; border: 1px solid var(--deictic-line); border-radius: 6px; background: var(--deictic-raised); }
+.drawer-row:hover { border-color: color-mix(in oklab, var(--deictic-fg) 22%, transparent); }
 /* A row one height whether it has a picture, and the picture one size, loaded or not: nothing moves as one comes. */
 .drawer-open { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; height: 32px; padding: 0 6px; border: 0; text-align: left; font-size: 12px; }
-.drawer-open img { flex: none; display: block; width: 36px; height: 24px; object-fit: cover; border-radius: 4px; background: rgb(255 255 255 / 0.08); }
+.drawer-open img { flex: none; display: block; width: 36px; height: 24px; object-fit: cover; border-radius: 3px; background: var(--deictic-line); }
 .drawer-open svg { flex: none; width: 12px; height: 12px; }
 .drawer-head { display: flex; align-items: center; gap: 6px; margin: -4px 24px 0 -4px; }
-/* Folding it away: the button in its corner, and the pill it folds to, which counts what's in it. */
-.drawer-fold { position: absolute; top: 6px; right: 6px; z-index: 1; width: 22px; height: 22px; border-radius: 6px; color: var(--deictic-muted); }
+/* Folding it away: the button in its corner, and the chip it folds to, which counts what's in it. */
+.drawer-fold { position: absolute; top: 6px; right: 6px; z-index: 1; width: 22px; height: 22px; border-radius: 4px; color: var(--deictic-muted); }
 .drawer-fold svg { width: 14px; height: 14px; }
 .drawer-sections > .drawer-section:first-child h3 { margin-right: 22px; }
 .drawer-pill { display: none; align-items: center; gap: 6px; padding: 6px 10px; border: 0; border-radius: inherit; font: 600 12px/1 system-ui, sans-serif; color: var(--deictic-fg); }
 .drawer-pill svg { width: 16px; height: 16px; }
-.drawer-pill.news span { padding: 2px 6px; border-radius: 8px; color: var(--deictic-on-accent); background: var(--deictic-accent); }
+.drawer-pill.news span { padding: 2px 5px; border-radius: 3px; color: var(--deictic-on-accent); background: var(--deictic-accent); }
 .drawer.folded { width: auto; }
 .drawer.folded > :not(.drawer-pill) { display: none; }
 .drawer.folded .drawer-pill { display: inline-flex; }
@@ -296,7 +303,7 @@ export const STYLE = `
   font: 13px/1.4 system-ui, sans-serif;
   color: var(--deictic-fg);
 }
-.lb-backdrop { position: absolute; inset: 0; background: rgb(9 9 11 / 0.72); }
+.lb-backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / 0.6); }
 .lb-stage {
   position: relative;
   display: flex;
@@ -304,9 +311,9 @@ export const STYLE = `
   max-width: 92vw;
   max-height: 90vh;
   border: 1px solid var(--deictic-line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--deictic-bg);
-  box-shadow: 0 24px 64px rgb(0 0 0 / 0.5);
+  box-shadow: var(--deictic-shadow);
   transform-origin: 0 0;
   overflow: hidden;
 }
@@ -314,9 +321,9 @@ export const STYLE = `
 .lb-title { font-weight: 600; }
 .lb-count { color: var(--deictic-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .lb-actions { display: flex; gap: 6px; margin-left: auto; }
-.lb-body { display: flex; justify-content: center; min-height: 0; background: #09090b; }
+.lb-body { display: flex; justify-content: center; min-height: 0; background: oklch(0.2 0.005 265); }
 .lb-image { display: block; max-width: 92vw; max-height: calc(90vh - 48px); object-fit: contain; }
-.lb-page { display: block; width: min(1280px, 92vw); height: min(860px, calc(90vh - 48px)); border: 0; background: #18181b; }
+.lb-page { display: block; width: min(1280px, 92vw); height: min(860px, calc(90vh - 48px)); border: 0; background: var(--deictic-bg); }
 .lb-audio { display: flex; align-items: center; gap: 12px; width: min(640px, 86vw); padding: 20px 16px; }
 .lb-play {
   flex: none;
@@ -343,7 +350,7 @@ export const STYLE = `
   height: 40px;
   padding: 0;
   border: 1px solid var(--deictic-line);
-  border-radius: 50%;
+  border-radius: 6px;
   display: grid;
   place-items: center;
   background: var(--deictic-bg);
@@ -369,8 +376,8 @@ export const STYLE = `
   border-radius: 4px;
   font: 12px/1.4 system-ui, sans-serif;
   color: var(--deictic-fg);
-  background: #09090b;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.3);
+  background: var(--deictic-raised);
+  box-shadow: var(--deictic-shadow);
   pointer-events: none;
   visibility: hidden;
   opacity: 0;
@@ -386,11 +393,11 @@ export const STYLE = `
   padding: 0 4px;
   border: 1px solid var(--deictic-line);
   border-bottom-width: 2px;
-  border-radius: 4px;
+  border-radius: 3px;
   font: 11px/15px ui-monospace, monospace;
   text-align: center;
   color: var(--deictic-fg);
-  background: rgb(255 255 255 / 0.08);
+  background: var(--deictic-bg);
 }
 .tip kbd:first-of-type { margin-left: 6px; }
 .tip kbd:first-child { margin-left: 0; }
@@ -420,21 +427,20 @@ button.icon {
   color: var(--deictic-muted);
 }
 button.icon svg { width: 14px; height: 14px; }
-button.icon:hover:not(:disabled) { color: var(--deictic-fg); background: rgb(255 255 255 / 0.08); }
+button.icon:hover:not(:disabled) { color: var(--deictic-fg); background: var(--deictic-raised); }
 button.primary {
   background: var(--deictic-accent);
   border-color: var(--deictic-accent);
   color: var(--deictic-on-accent);
-  box-shadow: 0 4px 16px -4px rgb(18 179 88 / 0.6);
 }
 input, textarea {
   box-sizing: border-box;
   width: 100%;
   font: 12px ui-monospace, monospace;
   color: inherit;
-  background: rgb(0 0 0 / 0.35);
+  background: var(--deictic-raised);
   border: 1px solid var(--deictic-line);
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 4px 6px;
 }
 input:focus, textarea:focus { outline: 1px solid var(--deictic-accent); }

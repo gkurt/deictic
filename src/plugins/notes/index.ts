@@ -52,20 +52,20 @@ export interface Op {
 export interface NotesOptions {
   /**
    * The project's own kinds, each with its colour (a CSS colour), beside the well-known ones, or `false` to leave
-   * one of those out: `{ PERF: '#f472b6', XXX: false }`. A kind is matched as written, at a comment's start.
+   * one of those out: `{ PERF: '#e19dbc', XXX: false }`. A kind is matched as written, at a comment's start.
    */
   kinds?: Record<string, string | false>;
 }
 
 /** The well-known kinds, and their colours. */
 export const KINDS: Readonly<Record<string, string>> = {
-  TODO: '#60a5fa',
-  FIXME: '#f87171',
-  BUG: '#f87171',
-  HACK: '#fbbf24',
-  XXX: '#fbbf24',
-  NOTE: '#c084fc',
-  MOCK: '#2dd4bf',
+  TODO: '#8fc1eb',
+  FIXME: '#ec928b',
+  BUG: '#ec928b',
+  HACK: '#eac586',
+  XXX: '#eac586',
+  NOTE: '#bca9e0',
+  MOCK: '#7dcece',
 };
 
 /** What the page half gets: each kind's colour. */

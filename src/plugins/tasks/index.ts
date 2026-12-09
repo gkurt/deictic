@@ -871,7 +871,7 @@ async function localPage(team: TaskBoard, channel: string): Promise<string | und
 function textPage(name: string, text: string): string {
   const escape = (raw: string) => raw.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   const style =
-    ':root{color-scheme:dark}body{margin:0;padding:16px;font:12px/1.5 ui-monospace,monospace;color:#e4e4e7;background:#18181b;white-space:pre-wrap;overflow-wrap:anywhere}';
+    ':root{color-scheme:dark}body{margin:0;padding:16px;font:12px/1.5 ui-monospace,monospace;color:#edeef0;background:#252629;white-space:pre-wrap;overflow-wrap:anywhere}';
   return `<!doctype html><meta charset="utf-8"><title>${escape(name)}</title><style>${style}</style><body>${escape(text)}`;
 }
 

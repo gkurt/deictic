@@ -29,7 +29,7 @@ const STYLE = `
 .hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--deictic-muted); font-size: 12px; }
 /* A dot as a task's state is: a ring while no one watches, green while someone does. */
 .watch::before { content: ''; display: inline-block; box-sizing: border-box; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; border: 1.5px solid var(--deictic-muted); }
-.watch.on::before { border-color: #4ade80; background: #4ade80; }
+.watch.on::before { border-color: var(--deictic-accent); background: var(--deictic-accent); }
 .hint a { color: inherit; }
 .hint a:hover { color: var(--deictic-fg); }
 ${COMPOSER_STYLE}`;
@@ -44,12 +44,12 @@ const TOOL_STYLE = `
   min-width: 15px;
   height: 15px;
   padding: 0 4px;
-  border-radius: 8px;
+  border-radius: 4px;
   font: 700 10px/15px system-ui, sans-serif;
   color: var(--deictic-on-accent);
   background: var(--deictic-accent);
 }
-.task-tool button[aria-pressed='true'] .count { color: var(--deictic-fg); background: #09090b; }
+.task-tool button[aria-pressed='true'] .count { color: var(--deictic-fg); background: var(--deictic-bg); }
 `;
 /** A note with a plus: a task to add. */
 const TASK = '<path d="M4 5h16v11H9l-5 4zM12 8v5M9.5 10.5h5"/>';

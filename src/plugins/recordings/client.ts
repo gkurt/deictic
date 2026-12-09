@@ -89,9 +89,9 @@ const STYLE = `
 .tool-panel.vertical .recorder .going { flex-direction: column; }
 .recorder .live { display: inline-flex; align-items: center; gap: 6px; padding: 0 4px; font: 12px ui-monospace, monospace; }
 .tool-panel.vertical .recorder .live { flex-direction: column; gap: 2px; padding: 4px 0; }
-.recorder .dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; animation: deictic-blink 1.2s infinite; }
-.recorder .mic[aria-pressed='true'], .recorder .mic[aria-pressed='true']:hover { background: #ef4444; color: #fff; }
-.recorder .react[aria-pressed='true'], .recorder .react[aria-pressed='true']:hover { background: #087ea4; color: #fff; }
+.recorder .dot { width: 8px; height: 8px; border-radius: 50%; background: #d8625c; animation: deictic-blink 1.2s infinite; }
+.recorder .mic[aria-pressed='true'], .recorder .mic[aria-pressed='true']:hover { background: #d8625c; color: #fff; }
+.recorder .react[aria-pressed='true'], .recorder .react[aria-pressed='true']:hover { background: #3f8aac; color: #fff; }
 .recorder .wave { width: 44px; height: 18px; }
 .tool-panel.vertical .recorder .wave { width: 28px; }
 @keyframes deictic-blink { 50% { opacity: 0.3; } }
@@ -370,7 +370,7 @@ export default defineClientPlugin<never, never, Recorder>({
                 take = await voice.start();
                 mic.classList.remove('problem');
                 wave.hidden = false;
-                stopWave = liveWaveform(wave, take.stream, { played: '#ef4444', rest: '#52525b' });
+                stopWave = liveWaveform(wave, take.stream, { played: '#d8625c', rest: '#52555b' });
               } catch (e) {
                 mic.classList.add('problem');
                 mic.title = e instanceof Error ? e.message : String(e);

@@ -20,7 +20,7 @@ const STYLE = `
 .voice-tool .time { font: 12px ui-monospace, monospace; }
 .voice-tool .wave { width: 44px; height: 18px; }
 .tool-panel.vertical .voice-tool .wave { width: 28px; }
-.voice-tool .mic[aria-pressed='true'], .voice-tool .mic[aria-pressed='true']:hover { background: #ef4444; color: #fff; }
+.voice-tool .mic[aria-pressed='true'], .voice-tool .mic[aria-pressed='true']:hover { background: #d8625c; color: #fff; }
 /* The recordings plugin's own mic is in the panel while one is going (its \`.recorder.going\`): one mic at a time. */
 .tool-panel:has(.recorder.going) :is(.voice-tool, .sep:has(+ .voice-tool)) { display: none; }
 `;
@@ -114,7 +114,7 @@ export default defineClientPlugin<never, never, Voice>({
       take = mine;
       // The panel stays while the mic is on: its button is what turns it off.
       const unkeep = tools.keep();
-      const stopWave = liveWaveform(wave, mine.stream, { played: '#ef4444', rest: '#52525b' });
+      const stopWave = liveWaveform(wave, mine.stream, { played: '#d8625c', rest: '#52555b' });
       const tick = () => (time.textContent = clock(Date.now() - mine.started));
       tick();
       const ticking = setInterval(tick, 250);

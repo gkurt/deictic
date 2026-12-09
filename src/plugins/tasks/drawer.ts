@@ -17,12 +17,12 @@ import { OVER, storeOf } from './store.ts';
 import { elementOf } from './which.ts';
 
 const STYLE = `
-.tasks-drawer h3 .unread { padding: 0 6px; border-radius: 8px; font-weight: 700; letter-spacing: 0; color: var(--deictic-on-accent); background: var(--deictic-accent); }
+.tasks-drawer h3 .unread { padding: 0 5px; border-radius: 3px; font-weight: 700; letter-spacing: 0; color: var(--deictic-on-accent); background: var(--deictic-accent); }
 .tasks-drawer h3 a { margin-left: auto; font-weight: 400; letter-spacing: 0; text-transform: none; color: inherit; }
 .tasks-drawer h3 a:hover { color: var(--deictic-fg); }
 .task-row { display: grid; grid-template: 'state title mark' auto 'state meta mark' auto / auto minmax(0, 1fr) auto; gap: 1px 8px; align-items: center;
-  width: 100%; padding: 6px 8px; border: 1px solid rgb(255 255 255 / 0.08); border-radius: 8px; text-align: left; font-size: 12px; background: rgb(255 255 255 / 0.04); }
-.task-row:hover { border-color: rgb(255 255 255 / 0.16); background: rgb(255 255 255 / 0.06); }
+  width: 100%; padding: 6px 8px; border: 1px solid var(--deictic-line); border-radius: 6px; text-align: left; font-size: 12px; background: var(--deictic-raised); }
+.task-row:hover { border-color: color-mix(in oklab, var(--deictic-fg) 22%, transparent); }
 .task-row .title { grid-area: title; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .task-row .meta { grid-area: meta; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--deictic-muted); }
 .task-row.unread .title { font-weight: 600; }
@@ -33,9 +33,9 @@ const STYLE = `
 /* The state is a dot, as a board's is: a ring while no one has it, filled once someone does or it's finished. */
 .task-state { grid-area: state; flex: none; box-sizing: border-box; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--deictic-muted); }
 .task-state.waiting { border-style: dotted; }
-.task-state.claimed { border-color: #60a5fa; background: #60a5fa; }
-.task-state.blocked { border-color: #fbbf24; background: #fbbf24; }
-.task-state.completed { border-color: #4ade80; background: #4ade80; }
+.task-state.claimed { border-color: var(--deictic-info); background: var(--deictic-info); }
+.task-state.blocked { border-color: var(--deictic-warn); background: var(--deictic-warn); }
+.task-state.completed { border-color: var(--deictic-accent); background: var(--deictic-accent); }
 .task-state.failed { border-color: var(--deictic-problem); background: var(--deictic-problem); }
 .tasks-drawer details { margin-top: 6px; }
 .tasks-drawer summary { cursor: pointer; font-size: 12px; color: var(--deictic-muted); }
@@ -65,9 +65,9 @@ const STYLE = `
 .task-files img { flex: none; display: block; width: 30px; height: 20px; object-fit: cover; border-radius: 4px; background: var(--deictic-line); }
 .task-files .play { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 4px; background: var(--deictic-line); }
 .task-files .play svg { width: 10px; height: 10px; }
-.task-thread { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 8px 0 0; border-top: 1px solid rgb(255 255 255 / 0.08); list-style: none; }
+.task-thread { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0; padding: 8px 0 0; border-top: 1px solid var(--deictic-line); list-style: none; }
 .task-thread:empty { display: none; }
-.task-thread li { display: grid; gap: 4px; padding: 6px 8px; border: 1px solid rgb(255 255 255 / 0.08); border-radius: 8px; background: rgb(255 255 255 / 0.04); }
+.task-thread li { display: grid; gap: 4px; padding: 6px 8px; border: 1px solid var(--deictic-line); border-radius: 6px; background: var(--deictic-raised); }
 .task-thread li.new { border-color: color-mix(in srgb, var(--deictic-accent) 55%, transparent); }
 .task-thread .by { display: flex; gap: 6px; align-items: baseline; font-size: 11px; color: var(--deictic-muted); }
 .task-thread .by b { font-weight: 600; color: var(--deictic-fg); }

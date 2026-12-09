@@ -48,7 +48,7 @@ const EDITOR_STYLE = `
   font: 13px/1.4 system-ui, sans-serif; color: var(--deictic-fg); }
 /* The tools as the tool panel has them, then Cancel and Save at its end. */
 .annotations-editor .edit-bar { display: flex; align-items: center; gap: 6px; box-sizing: border-box; width: min(100%, 720px);
-  padding: 6px 8px; border: 1px solid var(--deictic-line); border-radius: 12px; background: var(--deictic-bg); }
+  padding: 6px 8px; border: 1px solid var(--deictic-line); border-radius: 8px; background: var(--deictic-bg); }
 .annotations-editor .tool-group { display: flex; align-items: center; gap: 4px; margin-right: auto; }
 .annotations-editor button.icon { width: 28px; height: 26px; border-radius: 6px; color: var(--deictic-fg); }
 .annotations-editor button.icon svg { width: 16px; height: 16px; }

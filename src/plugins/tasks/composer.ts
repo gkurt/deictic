@@ -36,17 +36,17 @@ import type { Marks, Noted, Op } from './index.ts';
 /** Scoped to the composer: the drawer and the Task tab share the overlay's root, and a field of theirs is their own. */
 export const COMPOSER_STYLE = `
 /* One box for what's attached, the words and the buttons, lit as a field is while it's typed in. */
-.composer { border: 1px solid var(--deictic-line); border-radius: 12px; background: rgb(0 0 0 / 0.35); }
+.composer { border: 1px solid var(--deictic-line); border-radius: 6px; background: var(--deictic-raised); }
 .composer:focus-within, .composer.dropping { border-color: var(--deictic-accent); box-shadow: 0 0 0 1px var(--deictic-accent); }
 .composer textarea { display: block; box-sizing: border-box; width: 100%; min-height: 0; padding: 10px 12px 4px; border: 0; resize: none; background: none; font: 13px/1.45 system-ui, sans-serif; }
 .composer textarea:focus { outline: none; }
 .composer .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; padding: 8px 8px 0; font-size: 12px; }
 .composer .attach { display: flex; align-items: center; gap: 2px; padding: 4px 6px 6px; }
-.composer .attach button.icon { width: 28px; height: 28px; border-radius: 8px; }
+.composer .attach button.icon { width: 28px; height: 28px; border-radius: 4px; }
 .composer .attach button.icon svg { width: 16px; height: 16px; }
-.composer .attach button[aria-pressed='true'] { color: var(--deictic-accent); background: rgb(18 179 88 / 0.14); }
+.composer .attach button[aria-pressed='true'] { color: var(--deictic-accent); background: color-mix(in oklab, var(--deictic-accent) 16%, transparent); }
 .composer .attach .gap { width: 1px; height: 16px; margin: 0 4px; background: var(--deictic-line); }
-.composer .attach .mic[aria-pressed='true'], .composer .attach .mic[aria-pressed='true']:hover { color: #fff; background: #ef4444; }
+.composer .attach .mic[aria-pressed='true'], .composer .attach .mic[aria-pressed='true']:hover { color: #fff; background: #d8625c; }
 .composer .hearing { display: inline-flex; align-items: center; gap: 6px; padding-left: 4px; font: 12px ui-monospace, monospace; color: var(--deictic-muted); }
 .composer .hearing canvas { width: 56px; height: 18px; }
 .composer .doing { margin-left: auto; padding-right: 6px; font-size: 12px; color: var(--deictic-muted); }
@@ -90,7 +90,7 @@ const TARGET = '<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M1
 const GROWN = 200;
 
 /** The overlay's own green, as its ring on the element while the popup is open. */
-const OUTLINE = '#12b358';
+const OUTLINE = '#82d2a8';
 /** CSS pixels between the element and its outline, so the dashes are on nothing of the element's. */
 const ROOM = 3;
 /** How far around a spot its circle is drawn in a shot, in CSS pixels. */
@@ -677,7 +677,7 @@ export function composerIn(context: ClientContext, options: ComposerOptions): Co
       mic.disabled = false;
     }
     const { started, stream } = take;
-    stopWave = liveWaveform(wave, stream, { played: '#ef4444', rest: '#52525b' });
+    stopWave = liveWaveform(wave, stream, { played: '#d8625c', rest: '#52555b' });
     const tick = () => (time.textContent = clock(Date.now() - started));
     tick();
     ticking = setInterval(tick, 250);

@@ -12,7 +12,7 @@ import type { Point, Shape } from './index.ts';
 import { FONT, guess, type Measure } from './svg.ts';
 
 const STYLE = `
-.annotations-tools .gap { width: 1px; align-self: stretch; margin: 2px; background: rgb(255 255 255 / 0.12); }
+.annotations-tools .gap { width: 1px; align-self: stretch; margin: 2px; background: var(--deictic-line); }
 .tool-panel.vertical .annotations-tools .gap { width: auto; height: 1px; }
 `;
 

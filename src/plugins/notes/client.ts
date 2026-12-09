@@ -22,22 +22,22 @@ const PIN_STYLE = `
 .note-pin:has(.note-badge:hover, .note-badge:focus-visible), .note-pin.hot { z-index: 2147483647; }
 /* A tag, its point on the element's corner. */
 .note-badge {
-  --note: #60a5fa;
+  --note: var(--deictic-info);
   position: relative;
   box-sizing: border-box;
   height: 20px;
   padding: 0 7px;
   border: 0;
-  border-radius: 10px 10px 3px 10px;
+  border-radius: 6px 6px 2px 6px;
   font: 700 10px/20px ui-monospace, monospace;
   letter-spacing: 0.04em;
-  color: #09090b;
+  color: #181b1f;
   background: var(--note);
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
   pointer-events: auto;
   cursor: pointer;
 }
-.note-badge:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.note-badge:focus-visible { outline: 2px solid var(--deictic-fg); outline-offset: 2px; }
 .note-card {
   position: absolute;
   left: 0;
@@ -48,19 +48,19 @@ const PIN_STYLE = `
   width: max-content;
   max-width: 320px;
   padding: 8px 10px;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: 10px;
+  border: 1px solid var(--deictic-line);
+  border-radius: 6px;
   font: 12px/1.4 system-ui, sans-serif;
   letter-spacing: normal;
   text-align: left;
-  color: #f4f4f5;
-  background: #18181b;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  color: var(--deictic-fg);
+  background: var(--deictic-bg);
+  box-shadow: var(--deictic-shadow);
 }
 .note-pin.left .note-card { left: auto; right: 0; }
 .note-pin.up .note-card { top: auto; bottom: calc(100% + 8px); }
 .note-badge:hover .note-card, .note-badge:focus-visible .note-card, .note-pin.hot .note-card { display: flex; }
-.note-card .where { font: 11px ui-monospace, monospace; color: #a1a1aa; }
+.note-card .where { font: 11px ui-monospace, monospace; color: var(--deictic-muted); }
 .note-card .one { display: flex; gap: 6px; align-items: baseline; }
 .note-card .one b { flex: none; font: 700 10px ui-monospace, monospace; color: var(--kind); }
 .note-card .one span { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 3; -webkit-box-orient: vertical; white-space: pre-wrap; }
@@ -68,7 +68,7 @@ const PIN_STYLE = `
 
 const TAB_STYLE = `
 .notes { display: flex; flex-direction: column; gap: 8px; }
-.note { --kind: #60a5fa; padding: 8px 10px; border: 1px solid var(--deictic-line); border-radius: 8px; background: rgb(0 0 0 / 0.25); }
+.note { --kind: var(--deictic-info); padding: 8px 10px; border: 1px solid var(--deictic-line); border-radius: 6px; background: var(--deictic-raised); }
 .note .top { display: flex; gap: 8px; align-items: center; }
 /* Its kind's colour is the pill's: the card's border is one all round. */
 .note .kind { padding: 1px 6px; border-radius: 4px; font: 700 10px/16px ui-monospace, monospace; letter-spacing: 0.04em; color: var(--kind); background: color-mix(in srgb, var(--kind) 16%, transparent); }
@@ -81,7 +81,7 @@ const TAB_STYLE = `
 .note dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .note .actions { display: flex; gap: 6px; margin-top: 8px; }
 .note .actions .delete { margin-left: auto; }
-.note .actions .delete.sure { color: #fff; border-color: var(--deictic-problem); background: color-mix(in srgb, var(--deictic-problem) 70%, transparent); }
+.note .actions .delete.sure { color: #181b1f; border-color: var(--deictic-problem); background: var(--deictic-problem); }
 .notes .none { margin: 0; font-size: 13px; color: var(--deictic-muted); }
 .notes .none code { font: 12px ui-monospace, monospace; color: var(--deictic-fg); }
 .notes .problem { margin: 0; font-size: 12px; color: var(--deictic-problem); }
@@ -160,7 +160,7 @@ const short = (id: string) => {
   return `${file.split('/').at(-1)}:${line}`;
 };
 
-const colorOf = (context: ClientContext, kind: string) => (context.options as ClientOptions | undefined)?.kinds[kind] ?? '#a1a1aa';
+const colorOf = (context: ClientContext, kind: string) => (context.options as ClientOptions | undefined)?.kinds[kind] ?? '#a1a5ab';
 
 const element = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}) =>
   Object.assign(document.createElement(tag), props);
