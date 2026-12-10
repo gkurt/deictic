@@ -1,3 +1,9 @@
+## deictic@0.17.2
+
+### A note tag's card says the whole note
+
+Its card has everything the note says, who it's for and its fields, not its first three lines.
+
 ## deictic@0.17.1
 
 ### The notes' tags show while the pointer is on the drawer's notes
