@@ -207,6 +207,7 @@ the transcription model, which is outside the project. With no terminal to ask o
 | `problems` | `true`                          | Whether deictic's own problems become tasks                |
 
 With nothing set, the dev server starts a board on your machine: `http://127.0.0.1:4100/`, kept in `.deictic/board`.
+As it starts, it says how many of the channel's tasks are still open, where there are any.
 For another:
 
 ```bash

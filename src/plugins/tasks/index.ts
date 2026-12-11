@@ -512,12 +512,8 @@ export function tasks(options: TasksOptions = {}) {
       ...(problem === 'setup' || problem === 'bug' ? { problem } : {}),
     };
   };
-  /**
-   * The channel's tasks, for the page: those still to do, oldest first, a page of the board's at a time and no more
-   * than `PINNED`, then the `OVER` that last ended, the latest first.
-   */
-  const listed = async (): Promise<Listed[]> => {
-    const team = await boardOf();
+  /** The channel's tasks still to do, oldest first, a page of the board's at a time and no more than `PINNED`. */
+  const openOf = async (team: TaskBoard) => {
     const open: Summary[] = [];
     for (let after: string | undefined; open.length < PINNED;) {
       const { tasks, cursor } = await team.tasks.list({ channel, ...(after === undefined ? {} : { after }) });
@@ -525,6 +521,22 @@ export function tasks(options: TasksOptions = {}) {
       if (tasks.length === 0 || cursor === after) break;
       after = cursor;
     }
+    return open;
+  };
+  /** Says, as the dev server starts, how many of deictic's tasks are still to do, where there are any. */
+  const tell = async (team: TaskBoard) => {
+    const count = (await openOf(team)).filter(({ message }) => ours(message)).length;
+    if (count === 0) return;
+    const page = await linkOf();
+    console.log(`deictic/tasks: ${count} ${count === 1 ? 'task' : 'tasks'} open in #${channel}${page === undefined ? '' : `, ${page}`}`);
+  };
+  /**
+   * The channel's tasks, for the page: those still to do, oldest first, a page of the board's at a time and no more
+   * than `PINNED`, then the `OVER` that last ended, the latest first.
+   */
+  const listed = async (): Promise<Listed[]> => {
+    const team = await boardOf();
+    const open = await openOf(team);
     // By their latest activity, which is how a board answers threads: the newest of each end, then of both.
     const ended = await Promise.all(
       ['completed', 'failed'].map((state) => team.threads({ channel, label: { 'board.task': state }, limit: OVER })),
@@ -673,7 +685,9 @@ export function tasks(options: TasksOptions = {}) {
       project ??= nameOf(given.root);
       // Started with the dev server, not at the first task, so whoever works the tasks can watch from the start.
       // Not waited for: a failure is the first request's to tell.
-      void boardOf().catch(() => {});
+      void boardOf()
+        .then(tell)
+        .catch(() => {});
     },
     routes: {
       // The channel's tasks, for the page: the drawer lists them, and those with a place are pinned where their

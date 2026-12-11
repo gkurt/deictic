@@ -554,3 +554,29 @@ test("posts deictic's problems as tasks, one while it's open, which the drawer l
     console.warn = warn;
   }
 });
+
+test('says how many tasks are open as the dev server starts, where there are any', async () => {
+  const log = console.log;
+  const said: string[] = [];
+  console.log = (line: string) => said.push(line);
+  try {
+    const link = (c: string) => `https://boards.test/${c}`;
+    const told = async () => {
+      const { post, target } = setup('told', { link });
+      await post('read', { plugin: 'tasks', target });
+      await Bun.sleep(100);
+      return { post, target };
+    };
+    const { post, target } = await told();
+    expect(said).toEqual([]);
+
+    await post('apply', { plugin: 'tasks', target, op });
+    await post('apply', { plugin: 'tasks', target, op });
+    // Another task on the channel that isn't deictic's isn't counted.
+    await team.tasks.create('told', { text: 'Not about the page' });
+    await told();
+    expect(said).toEqual(['deictic/tasks: 2 tasks open in #told, https://boards.test/told']);
+  } finally {
+    console.log = log;
+  }
+});

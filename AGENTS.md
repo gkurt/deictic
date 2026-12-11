@@ -473,7 +473,8 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   a task whose place moved still the element's own where its tag and `deictic.line`
   are the element's and the file has that line once (its `at` is where it was), and the channel's page
   (`link`, or `/c/<channel>` beside a local board's `/api/board`, from `discovery()`), each task with its own
-  (`?thread=<id>` there, or `link(channel, id)`), its whole typed text and whether it's `open`. Undo cancels the task
+  (`?thread=<id>` there, or `link(channel, id)`), its whole typed text and whether it's `open`; as the dev server starts, its output
+  says how many of the channel's tasks of deictic's are open (`tell`), where any are. Undo cancels the task
   unless it's past `ready`/`waiting`/`blocked`; redo makes a new one. `apply` only adds a task (`Op`); the history's
   older records of an edit or a removal are still undone and redone. Its `problem` posts deictic's problems as tasks
   about nothing on the page (`problemText`: the message, what to do for its kind, the details after `---`), labelled
