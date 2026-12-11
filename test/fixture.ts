@@ -1,4 +1,6 @@
 /** Projects on disk under `test/.tmp/`, one folder per test, for what reads and writes files. */
+import { afterAll } from 'bun:test';
+
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -27,4 +29,21 @@ export function project(files: Record<string, string>) {
       return { loc: { file, ...position(lineStarts(code), at) }, tag };
     },
   };
+}
+
+/**
+ * Keeps the tasks plugin's lines out of the tests' output, for this file: each test's dev server says its channel's
+ * open tasks as it starts. Answers them, for a test of that line; the rest of the console is as it was.
+ */
+export function quietTasks() {
+  const log = console.log;
+  const said: string[] = [];
+  console.log = (...args: unknown[]) => {
+    if (typeof args[0] === 'string' && args[0].startsWith('deictic/tasks: ')) said.push(args[0]);
+    else log(...args);
+  };
+  afterAll(() => {
+    console.log = log;
+  });
+  return said;
 }

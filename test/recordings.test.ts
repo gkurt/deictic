@@ -9,12 +9,13 @@ import { type Model, tasks } from '#src/plugins/tasks/index.ts';
 import { endpoints, redirect } from '#src/tools/endpoints.ts';
 import { clientModule } from '#src/vite.ts';
 
-import { project } from './fixture.ts';
+import { project, quietTasks } from './fixture.ts';
 
 const ORIGIN = 'http://localhost:5173';
 const backend = local({ memory: true });
 const team = board({ backend });
 afterAll(() => backend.close());
+quietTasks();
 
 const KEPT: Kept = {
   page: `${ORIGIN}/pricing`,

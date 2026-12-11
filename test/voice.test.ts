@@ -8,13 +8,14 @@ import { type Model, tasks } from '#src/plugins/tasks/index.ts';
 import { voice } from '#src/plugins/voice/index.ts';
 import { endpoints, redirect } from '#src/tools/endpoints.ts';
 
-import { project } from './fixture.ts';
+import { project, quietTasks } from './fixture.ts';
 
 const ORIGIN = 'http://localhost:5173';
 const AUDIO = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3]);
 const backend = local({ memory: true });
 const team = board({ backend });
 afterAll(() => backend.close());
+quietTasks();
 
 function setup(options: Parameters<typeof voice>[0] = {}) {
   const p = project({ 'src/App.tsx': 'export const App = () => <h1>Pricing</h1>;\n' });

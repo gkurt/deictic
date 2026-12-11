@@ -8,13 +8,14 @@ import { type Model, tasks, type Thread } from '#src/plugins/tasks/index.ts';
 import { endpoints, redirect } from '#src/tools/endpoints.ts';
 import { clientModule } from '#src/vite.ts';
 
-import { project } from './fixture.ts';
+import { project, quietTasks } from './fixture.ts';
 
 const ORIGIN = 'http://localhost:5173';
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
 const backend = local({ memory: true });
 const team = board({ backend });
 afterAll(() => backend.close());
+quietTasks();
 
 function setup(options: Parameters<typeof screenshots>[0] = {}) {
   const p = project({ 'src/App.tsx': 'export const App = () => <h1>Pricing</h1>;\n' });

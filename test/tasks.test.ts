@@ -9,12 +9,13 @@ import { local } from '@vercel/board/backend-local';
 import { type Listed, type Model, tasks, type TasksOptions, type Thread } from '#src/plugins/tasks/index.ts';
 import { endpoints, redirect } from '#src/tools/endpoints.ts';
 
-import { project } from './fixture.ts';
+import { project, quietTasks } from './fixture.ts';
 
 const ORIGIN = 'http://localhost:5173';
 const backend = local({ memory: true });
 const team = board({ backend });
 afterAll(() => backend.close());
+const said = quietTasks();
 
 const op = {
   text: 'The headline wraps on phones\nKeep it on one line down to 360px.',
@@ -556,27 +557,21 @@ test("posts deictic's problems as tasks, one while it's open, which the drawer l
 });
 
 test('says how many tasks are open as the dev server starts, where there are any', async () => {
-  const log = console.log;
-  const said: string[] = [];
-  console.log = (line: string) => said.push(line);
-  try {
-    const link = (c: string) => `https://boards.test/${c}`;
-    const told = async () => {
-      const { post, target } = setup('told', { link });
-      await post('read', { plugin: 'tasks', target });
-      await Bun.sleep(100);
-      return { post, target };
-    };
-    const { post, target } = await told();
-    expect(said).toEqual([]);
+  const link = (c: string) => `https://boards.test/${c}`;
+  const told = async () => {
+    const { post, target } = setup('told', { link });
+    await post('read', { plugin: 'tasks', target });
+    await Bun.sleep(100);
+    return { post, target };
+  };
+  const ours = () => said.filter((line) => line.includes('#told'));
+  const { post, target } = await told();
+  expect(ours()).toEqual([]);
 
-    await post('apply', { plugin: 'tasks', target, op });
-    await post('apply', { plugin: 'tasks', target, op });
-    // Another task on the channel that isn't deictic's isn't counted.
-    await team.tasks.create('told', { text: 'Not about the page' });
-    await told();
-    expect(said).toEqual(['deictic/tasks: 2 tasks open in #told, https://boards.test/told']);
-  } finally {
-    console.log = log;
-  }
+  await post('apply', { plugin: 'tasks', target, op });
+  await post('apply', { plugin: 'tasks', target, op });
+  // Another task on the channel that isn't deictic's isn't counted.
+  await team.tasks.create('told', { text: 'Not about the page' });
+  await told();
+  expect(ours()).toEqual(['deictic/tasks: 2 tasks open in #told, https://boards.test/told']);
 });
