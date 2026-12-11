@@ -1,29 +1,29 @@
 core:changelogs:
-  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### A note tag's card says the whole note\n\nIts card has everything the note says, who it's for and its fields, not its first three lines.\n"
-    filename: note-cards.md
+  - content: "---\npackages:\n  deictic:\n    type: patch\n---\n\n### The dev server says how many tasks are open\n\nAs it starts, the tasks plugin prints a line with how many of the channel's tasks are still open, and where to see them, when there are any.\n"
+    filename: open-tasks-on-start.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - note-cards.md
+      - open-tasks-on-start.md
     id: npm:deictic
     updated: true
   - id: npm:site
     updated: false
-  - id: npm:example-next
-    updated: false
-  - id: npm:example-bun
-    updated: false
-  - id: npm:example-vite
+  - id: npm:example-slop
     updated: false
   - id: npm:example-rspack
     updated: false
-  - id: npm:example-slop
+  - id: npm:example-vite
+    updated: false
+  - id: npm:example-bun
+    updated: false
+  - id: npm:example-next
     updated: false
 npm:packages:
   - id: npm:deictic
   - id: npm:site
-  - id: npm:example-next
-  - id: npm:example-bun
-  - id: npm:example-vite
-  - id: npm:example-rspack
   - id: npm:example-slop
+  - id: npm:example-rspack
+  - id: npm:example-vite
+  - id: npm:example-bun
+  - id: npm:example-next
