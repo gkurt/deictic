@@ -109,7 +109,7 @@ export function run(id: string, values: { out?: string }): void {
 
 /**
  * What the attached files don't say, from the numbered labels: where the element is in each shot and the notes on it, the
- * notes in the source it was made from, the notes drawn on the page, and what wasn't kept any more or was too big. Where a recording replays, `recording` says.
+ * notes in the source it was made from, the notes drawn on the page, and what wasn't kept any more. Where a recording replays, `recording` says.
  */
 function drawn({ labels, attachments }: Message): string[] {
   const numbered = (prefix: string) => {
@@ -141,17 +141,7 @@ function drawn({ labels, attachments }: Message): string[] {
   if (onPage.length > 0) lines.push(`Notes drawn on the page: ${onPage.join(', ')}`);
   const dropped = numbered('deictic.dropped');
   if (dropped.length > 0) lines.push(`Not attached, as it wasn't kept any more: ${dropped.join(', ')}`);
-  for (const file of numbered('deictic.large')) lines.push(`Not attached, as it's too big for the board: ${file}${keptAt(file)}`);
   return lines;
-}
-
-/** Where a file too big for the board still is, by what its label says: `recording <id> (6.2 MB)`. */
-function keptAt(file: string): string {
-  const [, kind, id] = /^(.+) (\S+) \([^)]*\)$/.exec(file) ?? [];
-  if (kind === undefined || id === undefined) return '';
-  const where =
-    kind === 'recording' ? `${ME} recording ${id}` : kind === 'screenshot' ? `.deictic/screenshots/${id}.png` : `${ME} voice ${id}`;
-  return `, kept where it was made: ${where}`;
 }
 
 /** The place as the task saw it, against the file now: the element's opening tag may have moved or changed. */

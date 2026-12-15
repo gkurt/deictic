@@ -135,7 +135,6 @@ export function webTools(context: WebContext): WebTool[] {
           ...(added === undefined ? {} : { id: added.id, state: added.state, ...(added.link === undefined ? {} : { link: added.link }) }),
           channel: model.channel,
           ...(added?.dropped === undefined ? {} : { dropped: added.dropped }),
-          ...(added?.large === undefined ? {} : { large: added.large }),
         };
       },
     },

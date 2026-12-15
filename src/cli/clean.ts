@@ -2,7 +2,7 @@
  * `deictic clean`: deletes what deictic kept, for a person who'd rather not delete `.deictic/` by hand. It says what
  * it found and how big, then asks; with no terminal to ask on, it deletes only with `--yes`, so an agent sees the list
  * first. By default the shots, recordings and voice clips, which tasks carry on the board anyway; the history (undo)
- * and the local board (its tasks) only when named, and only with the dev server stopped, as a running one holds both.
+ * and the local board (its tasks, and their files too big for it) only when named, and only with the dev server stopped, as a running one holds both.
  * Transcription's install is outside the project, shared by every project on the machine, so only when named.
  */
 import { existsSync, readdirSync, rmSync, statSync } from 'node:fs';
@@ -21,7 +21,7 @@ type Part = (typeof PROJECT)[number] | 'transcribe';
 /** What one part of a `.deictic/` is on disk: the paths to delete. */
 function pathsOf(dir: string, part: Part): string[] {
   if (part === 'history') return [join(dir, 'history.json')].filter((p) => existsSync(p));
-  if (part === 'board') return [join(dir, 'board'), join(dir, 'board.json')].filter((p) => existsSync(p));
+  if (part === 'board') return [join(dir, 'board'), join(dir, 'board.json'), join(dir, 'attachments')].filter((p) => existsSync(p));
   const folder = join(dir, part);
   if (!existsSync(folder)) return [];
   // A recording still going is its `.part`: the plugin drops one nobody ended a day on.

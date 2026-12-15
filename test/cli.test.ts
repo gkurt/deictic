@@ -4,8 +4,9 @@ import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { profileOf } from '#src/cli/board.ts';
-import type { Kept } from '#src/plugins/recordings/index.ts';
-import { type Listed, type Model, tasks } from '#src/plugins/tasks/index.ts';
+import { type Kept, recordings } from '#src/plugins/recordings/index.ts';
+import { screenshots } from '#src/plugins/screenshots/index.ts';
+import { type Listed, type Model, tasks, type Thread } from '#src/plugins/tasks/index.ts';
 import { localBoard } from '#src/plugins/tasks/local.ts';
 import { endpoints, redirect } from '#src/tools/endpoints.ts';
 
@@ -57,6 +58,88 @@ test('says its commands, and refuses one it has not', () => {
   expect(wrong.err).toContain("unknown command 'nope'");
   expect(deictic(root, 'task', '--nope').err).toContain("unknown option '--nope'");
 });
+
+test('a recording and a shot too big for the board are stored beside it, and are the task’s and a reply’s all the same', async () => {
+  const p = project({ 'package.json': '{ "name": "shop" }', 'src/App.tsx': 'export const App = () => <h1>Pricing</h1>;\n' });
+  const handle = endpoints({
+    root: p.root,
+    plugins: [screenshots(), recordings({ keep: 1 }), tasks({ channel: 'big' })],
+    open: () => redirect('/'),
+  });
+  const ask = (path: string, init: RequestInit = {}) =>
+    handle(new Request(`${ORIGIN}/__deictic/${path}`, { ...init, headers: { origin: ORIGIN, 'content-type': 'application/json' } })).then(
+      (r) => r!,
+    );
+  const post = async <T>(path: string, body: unknown) =>
+    (await (await ask(path, { method: 'POST', body: JSON.stringify(body) })).json()) as T;
+  const viewport = { width: 800, height: 600 };
+  const record = async (filler: string) => {
+    const { id } = await post<{ id: string }>('plugins/recordings/begin', { page: `${ORIGIN}/`, viewport, startedAt: 1000 });
+    const events = [
+      { type: 4, data: { href: `${ORIGIN}/`, ...viewport }, timestamp: 1000 },
+      { type: 5, data: { tag: 'filler', payload: filler }, timestamp: 2000 },
+    ];
+    await post(`plugins/recordings/part/${id}?seq=0`, events);
+    await post(`plugins/recordings/end/${id}`, { duration: 1000 });
+    return { id, duration: 1000, replay: `${ORIGIN}/__deictic/plugins/recordings/replay/${id}` };
+  };
+  const keep = async (size: number) => {
+    const png = new Uint8Array(size);
+    png.set([0x89, 0x50, 0x4e, 0x47]);
+    const res = await handle(
+      new Request(`${ORIGIN}/__deictic/plugins/screenshots/add`, {
+        method: 'POST',
+        headers: { origin: ORIGIN, 'content-type': 'image/png' },
+        body: png,
+      }),
+    );
+    return ((await res!.json()) as { id: string }).id;
+  };
+  const MAX = 4 * 1024 * 1024;
+  const big = await record('x'.repeat(MAX));
+  const [bigShot, smallShot] = [await keep(MAX + 1), await keep(100)];
+  const box = { x: 5, y: 6, width: 7, height: 8 };
+  const op = {
+    text: '',
+    page: `${ORIGIN}/`,
+    viewport,
+    count: 1,
+    recordings: [big],
+    screenshots: [{ id: bigShot }, { id: smallShot, box }],
+  };
+  const { model, problem } = await post<{ model: Model; problem?: string }>('apply', {
+    plugin: 'tasks',
+    target: p.target('src/App.tsx', 'h1'),
+    op,
+  });
+  expect(problem).toBeUndefined();
+  const { id } = model.tasks[0]!;
+
+  // The drawer has every file, and the recording with where it replays.
+  const thread = (await (await ask(`plugins/tasks/thread/${id}`)).json()) as Thread;
+  expect(thread.files.map((f) => f.name)).toEqual([`${smallShot}.png`, `${bigShot}.png`, `recording-${big.id}.json`]);
+  expect(thread.files[2]).toMatchObject({ type: 'application/json', replay: big.replay });
+  const shown = await ask(`plugins/tasks/file/${id}/${encodeURIComponent(thread.files[1]!.id)}`);
+  expect(shown.headers.get('content-type')).toBe('image/png');
+  expect((await shown.arrayBuffer()).byteLength).toBe(MAX + 1);
+
+  const after = await post<Thread>(`plugins/tasks/reply/${id}`, { text: 'Again', recordings: [big] });
+  expect(after.replies[0]!.files).toEqual([expect.objectContaining({ name: `recording-${big.id}.json`, replay: big.replay })]);
+
+  // Out of the plugin's own by a newer one: still the task's.
+  await record('');
+  const told = deictic(p.root, 'task', id, '--out', 'files');
+  expect(told.err).toBe('');
+  expect(told.out).toContain(`recording-${big.id}.json`);
+  // Numbered as the files are listed, the stored ones last.
+  expect(told.out).toContain(`${smallShot}.png: the element at x,y 5,6, 7x8`);
+  expect(readdirSync(join(p.root, 'files')).toSorted()).toEqual(
+    [`${bigShot}.png`, `${smallShot}.png`, `recording-${big.id}.json`].toSorted(),
+  );
+  const timeline = deictic(p.root, 'recording', id);
+  expect(timeline.err).toBe('');
+  expect(timeline.code).toBe(0);
+}, 30_000);
 
 test("reads a task on the project's own board, and a watch says what's ready and that it watches", async () => {
   const p = project({ 'package.json': '{ "name": "shop" }', 'src/App.tsx': 'export const App = () => <h1>Pricing</h1>;\n' });

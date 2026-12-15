@@ -3,10 +3,11 @@
  * uses, the project's `.deictic/` folders, and failing with what to do.
  */
 import { spawnSync, type SpawnSyncOptions } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 import { runningAt, vbScript } from '#src/plugins/tasks/local.ts';
+import { filesWithStored, isStored, readStored } from '#src/plugins/tasks/stored.ts';
 import { execOf, packageManager } from '#src/tools/packages.ts';
 
 /**
@@ -189,10 +190,26 @@ export interface Message {
 }
 
 /** A task's root message and its replies, by its ID (`68` or `#68`). */
-export const read = (id: string) => vbJson<{ message: Message; replies: Message[] }>(['read', id.replace(/^#/, '')]);
+export function read(id: string): { message: Message; replies: Message[] } {
+  const { message, replies } = vbJson<{ message: Message; replies: Message[] }>(['read', id.replace(/^#/, '')]);
+  const whole = (m: Message): Message => ({ ...m, attachments: filesWithStored(m) });
+  return { message: whole(message), replies: replies.map(whole) };
+}
 
 /** A task's root message. */
 export const task = (id: string) => read(id).message;
 
-/** Writes an attachment to a file. */
-export const download = (attachment: Attachment, path: string) => vb(['download', attachment.id, path]);
+/** Writes an attachment to a file: the board's, or one stored under a `.deictic/` near here as too big for it. */
+export function download(attachment: Attachment, path: string): void {
+  if (!isStored(attachment)) {
+    vb(['download', attachment.id, path]);
+    return;
+  }
+  const data = readStored(attachment, deicticDirs());
+  if (data === undefined) {
+    fail(
+      `${attachment.name} was too big for the board, so it's in .deictic/attachments of the project the task was made in: run this there.`,
+    );
+  }
+  writeFileSync(path, data);
+}

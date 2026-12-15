@@ -3,6 +3,6 @@ packages:
   'deictic': patch
 ---
 
-### A task goes without a file too big for its board
+### A recording or screenshot of any size goes with its task
 
-A screenshot or recording over the board's limit (4 MB on a local board) no longer stops the task: it goes without the file, and says which one and where it's kept.
+One too big for the board (4 MB on a local board) used to stop the task. It's now stored in `.deictic/attachments`, and the drawer and `deictic task` read it like any other file.

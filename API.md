@@ -233,9 +233,9 @@ own beside them. What the attached files don't say is numbered from 1: `deictic.
 are where the element is in the first PNG attached, where that's a shot taken of it, and `.note.1` a note drawn on
 it; `deictic.note.1` is a note drawn on the page; `deictic.comment.1` is a [note in the source](#notes) the task was made
 from, as `TODO(ana) src/App.tsx:11: what it says`; `deictic.recording.1.replay` is where the first recording plays back; `deictic.pointed` is the path to
-what was pointed at inside the element; `deictic.dropped.1` is something attached that wasn't kept any more, and
-`deictic.large.1` something bigger than the board takes (4 MB on a board of this machine's own), as
-`recording <id> (6.2 MB)`: the task goes without it, and it stays under `.deictic/` by that ID.
+what was pointed at inside the element; `deictic.dropped.1` is something attached that wasn't kept any more.
+A file too big for the board (4 MB on a board of this machine's own) is kept in `.deictic/attachments` instead, named by
+`deictic.stored.1` (`recording-<id>.json 6453212`), and is the task's like the others: in the drawer, and to `deictic task`.
 `deictic.point` is the spot a task about a point is on, `x,y` in CSS pixels from the element's top left, and
 `deictic.area` the box a task dragged out is about, `x,y,width,height` the same way; a screenshot taken as the task
 went has it circled or outlined, and its pin is there.
