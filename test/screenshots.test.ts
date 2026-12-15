@@ -112,6 +112,41 @@ test('a task attaches the shot it names, and leaves out one no longer kept', asy
   );
 });
 
+test('a task goes without a shot too big for its board, and says which', async () => {
+  const { p, ask, add } = setup();
+  const big = new Uint8Array(4 * 1024 * 1024 + 1);
+  big.set(PNG);
+  const [small, large] = [await add(), await add(big)];
+  const send = async (path: string, body: unknown) => {
+    const res = await ask(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    return (await res.json()) as { model: Model; problem?: string } & Thread;
+  };
+  const op = { page: `${ORIGIN}/`, viewport: { width: 800, height: 600 }, count: 1 };
+  const box = { x: 5, y: 6, width: 7, height: 8 };
+  const shots = [{ id: large.id }, { id: 'gone-123' }, { id: small.id, box }];
+  const apply = (more: object) => send('apply', { plugin: 'tasks', target: p.target('src/App.tsx', 'h1'), op: { ...op, ...more } });
+
+  const { model } = await apply({ text: 'Too tight', screenshots: shots });
+  const task = model.tasks.at(-1)!;
+  expect(task).toMatchObject({ large: 'a screenshot', dropped: 'a screenshot' });
+  const { message } = await team.thread(task.id);
+  expect(message.attachments.map((a) => a.name)).toEqual([`${small.id}.png`]);
+  // Numbered by what's attached: the first PNG there is the small one.
+  expect(message.labels).toMatchObject({
+    'deictic.large.1': `screenshot ${large.id} (4.0 MB)`,
+    'deictic.dropped.1': 'screenshot',
+    'deictic.screenshot.1.position': '5,6',
+  });
+
+  // With no words it still goes, as the shot is kept here.
+  const wordless = await apply({ text: '', screenshots: [{ id: large.id }] });
+  expect(wordless.problem).toBeUndefined();
+  expect(wordless.model.tasks.at(-1)).toMatchObject({ title: 'See the screenshot', large: 'a screenshot' });
+
+  const thread = await send(`plugins/tasks/reply/${task.id}`, { text: 'Like this', screenshots: [{ id: large.id }] });
+  expect(thread.replies.at(-1)).toMatchObject({ text: 'Like this', files: [], large: 'a screenshot' });
+});
+
 test('loads its renderer in the page, rrweb() by default, with the masking by rrweb’s names and defaults', () => {
   const code = clientModule([screenshots({ maskAllInputs: true, blockSelector: '[data-private]' })], '/');
   expect(code).toContain('import p0 from "deictic/screenshots/rrweb";');

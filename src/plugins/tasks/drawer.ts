@@ -353,6 +353,8 @@ export function drawerOf(context: ClientContext): TasksDrawer {
         const last = after.replies.at(-1);
         if (last !== undefined) mine.add(last.id);
         shown(after);
+        if (last?.large !== undefined)
+          composer.problem.textContent = `Sent without ${last.large}: too big for the board, kept in .deictic/`;
         keepDraft(task.id, '');
         store.load(true);
         return true;

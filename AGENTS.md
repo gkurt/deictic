@@ -544,7 +544,8 @@ title, row)` is a section of a plugin's tray items, a row each that opens it and
   card that closed), the shot is still the frozen one, with its `box` (`shotOf`), and the task says the element as the
   page said it when the tab mounted (`seenFirst`, its `About.seen`). A shot, recording or voice clip no longer kept (past its plugin's `keep`, or cleaned) is
   left out, not the task: `keptOf` drops it from the op, `deictic.dropped.N` says so, which `read`
-  gives back as `Task.dropped` for the panel to say; only a task left with nothing to say is refused. The field is
+  gives back as `Task.dropped` for the panel to say; one the board refuses for its size (4 MB on a local
+  board; only the upload tells) is left out the same way (`attach`), as `deictic.large.N`, `recording <id> (6.2 MB)`, and `Task.large`; only a task left with nothing to say is refused. The field is
   a composer (`.composer`): the chips, the textarea (as tall as what's typed, to `GROWN`), and `.attach`, icon
   buttons made with `toolButton`: Screenshot and HTML snapshot (`aria-pressed`), Element, Draw, Record, Voice, and
   Add (an arrow, Enter). The elements the task is about are chips too (`about`, each an `About`: its

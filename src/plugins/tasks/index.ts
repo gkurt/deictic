@@ -98,6 +98,8 @@ export interface Task {
   link?: string;
   /** What was attached to it but not kept by the time it was sent, so it went without: `a screenshot`. */
   dropped?: string;
+  /** What was attached to it but is bigger than its board takes, so it went without: `a recording`. */
+  large?: string;
   /** The spot or area in the element it's about, where it's about one: CSS pixels from the element's top left. */
   point?: Point;
   /** Which of the elements from its place it's about, where the page had more than one. */
@@ -174,6 +176,8 @@ export interface Reply {
   at: string;
   /** What it has attached. */
   files: Attached[];
+  /** What it went without, as bigger than the board takes: `a recording`. */
+  large?: string;
 }
 
 /** A task with its thread, as the drawer opens it. */
@@ -476,6 +480,7 @@ export function tasks(options: TasksOptions = {}) {
     const to = taskLink(page, message.id);
     const missing = Object.entries(message.labels).flatMap(([key, value]) => (/^deictic\.dropped\.\d+$/.test(key) ? [value] : []));
     const dropped = missing.length === 0 ? undefined : listOf(missing);
+    const large = largeOf(message.labels);
     const point = pointOf(message.labels);
     const nth = Number(message.labels[NTH]);
     const said = message.labels[TEXT];
@@ -489,6 +494,7 @@ export function tasks(options: TasksOptions = {}) {
       open: OPEN.has(state),
       ...(to === undefined ? {} : { link: to }),
       ...(dropped === undefined ? {} : { dropped }),
+      ...(large === undefined ? {} : { large }),
       ...(point === undefined ? {} : { point }),
       ...(which === undefined ? {} : { which }),
     };
@@ -556,14 +562,18 @@ export function tasks(options: TasksOptions = {}) {
     ]);
     return about.map((summary) => listedOf(summary, actors, page));
   };
-  const replyOf = (message: Message): Reply => ({
-    id: message.id,
-    by: message.author?.name ?? message.by.actor,
-    kind: message.author?.kind ?? 'unknown',
-    text: message.text,
-    at: message.createdAt,
-    files: filesOf(message),
-  });
+  const replyOf = (message: Message): Reply => {
+    const large = largeOf(message.labels);
+    return {
+      id: message.id,
+      by: message.author?.name ?? message.by.actor,
+      kind: message.author?.kind ?? 'unknown',
+      text: message.text,
+      at: message.createdAt,
+      files: filesOf(message),
+      ...(large === undefined ? {} : { large }),
+    };
+  };
   /** A task of ours with its thread, the newest replies a board answers at once. */
   const threadOf = async (id: string): Promise<Thread> => {
     const team = await boardOf();
@@ -620,26 +630,29 @@ export function tasks(options: TasksOptions = {}) {
   /**
    * The op with only the screenshots, recordings and voice clips still kept, their files, and what's left out: a file
    * goes once newer ones pass its plugin's `keep`, or `deictic clean` takes it, and that's no reason to lose the task.
+   * Nor is one the board found too big, which `big` names: left out too, and said apart, as it's still kept here.
    */
-  const keptOf = <T extends Attaching>(op: T) => {
+  const keptOf = <T extends Attaching>(op: T, big: ReadonlySet<string> = new Set()) => {
     const clipOf = (id: string): ReturnType<Clips['read']> => context?.use('voice')?.read(id);
     // In the op's order, each kind's: the Nth PNG is `deictic.screenshot.N`'s, the Nth recording `deictic.recording.N`'s.
     const files: Upload[] = [];
     const dropped: Kind[] = [];
-    const take = (file: Upload | undefined, missing: Kind) => {
-      if (file === undefined) dropped.push(missing);
+    const large: string[] = [];
+    const take = (file: Upload | undefined, kind: Kind, id: string) => {
+      if (file === undefined) dropped.push(kind);
+      else if (big.has(file.name)) large.push(`${kind} ${id} (${(file.data.length / 1024 / 1024).toFixed(1)} MB)`);
       else files.push(file);
-      return file !== undefined;
+      return file !== undefined && !big.has(file.name);
     };
-    const screenshots = (op.screenshots ?? []).filter(({ id }) => take(context?.use('screenshots')?.read(id), 'screenshot'));
+    const screenshots = (op.screenshots ?? []).filter(({ id }) => take(context?.use('screenshots')?.read(id), 'screenshot', id));
     const recordings = (op.recordings ?? []).flatMap((recording) => {
       const found: ReturnType<Recordings['read']> = context?.use('recordings')?.read(recording.id);
-      if (!take(found, 'recording')) return [];
+      if (!take(found, 'recording', recording.id)) return [];
       if (recording.voice === undefined) return [recording];
-      const clipped = (id: string) => take(clipOf(id), 'voice clip');
+      const clipped = (id: string) => take(clipOf(id), 'voice clip', id);
       return [{ ...recording, voice: recording.voice.filter(clipped) }];
     });
-    const voice = (op.voice ?? []).filter(({ id }) => take(clipOf(id), 'voice note'));
+    const voice = (op.voice ?? []).filter(({ id }) => take(clipOf(id), 'voice note', id));
     // Last, and files, not the task's words: there to look into, and most tasks are done without them. What was
     // pointed at is in the element's HTML, and a file of its own only where that isn't attached.
     const html = typeof op.html === 'string' && op.html !== '' ? op.html : undefined;
@@ -663,13 +676,36 @@ export function tasks(options: TasksOptions = {}) {
       ...(op.recordings === undefined ? {} : { recordings }),
       ...(op.voice === undefined ? {} : { voice }),
     };
-    return { op: kept, files, dropped };
+    return { op: kept, files, dropped, large };
   };
-  /** The files uploaded to the board, or nothing when there are none. */
-  const upload = async (files: Upload[]): Promise<string[] | undefined> => {
-    if (files.length === 0) return undefined;
-    const team = await boardOf();
-    return Promise.all(files.map(async (file) => (await team.upload(file)).id));
+  /**
+   * What `keptOf` answered, its files uploaded: their IDs, where there are any, and the labels that say the rest. How
+   * big a file may be is the board's (4 MB for one on this machine, 100 for one that takes direct uploads), and only
+   * an upload tells, so those it refuses for their size are left out after.
+   */
+  const attach = async (found: ReturnType<typeof keptOf<Attaching>>) => {
+    const ids = new Map<string, string>();
+    const big = new Set<string>();
+    if (found.files.length > 0) {
+      const team = await boardOf();
+      await Promise.all(
+        found.files.map(async (file) => {
+          try {
+            ids.set(file.name, (await team.upload(file)).id);
+          } catch (e) {
+            if (!TOO_BIG.has((e as { code?: unknown }).code)) throw e;
+            big.add(file.name);
+          }
+        }),
+      );
+    }
+    const { op, files, large } = big.size === 0 ? found : keptOf(found.op, big);
+    const attachments = files.flatMap(({ name }) => ids.get(name) ?? []);
+    return {
+      // What's no longer kept is out of `found.op`, so only `found` names it.
+      labels: attachedLabels(op, found.dropped, large),
+      ...(attachments.length === 0 ? {} : { attachments }),
+    };
   };
 
   return definePlugin<Model, Op, Kept>({
@@ -715,12 +751,12 @@ export function tasks(options: TasksOptions = {}) {
           };
           if (wordsOf(answer) === '') throw new Refusal('say something first');
           await threadOf(id);
-          const { op: kept, files, dropped } = keptOf(answer);
+          const found = keptOf(answer);
+          const { op: kept, dropped } = found;
           const verb = dropped.length === 1 ? "isn't" : "aren't";
           if (wordsOf(kept) === '') throw new Refusal(`${listOf(dropped)} ${verb} kept any more: attach again, or say something`);
           // What the files don't say, as a task has it: where each recording replays, the notes drawn.
-          const labels = attachedLabels(kept, dropped);
-          const attachments = await upload(files);
+          const { labels, attachments } = await attach(found);
           await (
             await boardOf()
           ).reply(id, {
@@ -790,19 +826,20 @@ export function tasks(options: TasksOptions = {}) {
     apply: (source, target, op) => {
       // A task may go without words where something attached says it.
       if (op.text.trim() === '' && shown(op) === undefined) throw new Refusal('say what should change first');
-      const { op: kept, files, dropped } = keptOf(op);
+      const found = keptOf(op);
+      const { op: kept, dropped } = found;
       const verb = dropped.length === 1 ? "isn't" : "aren't";
       if (wordsOf(kept) === '') throw new Refusal(`${listOf(dropped)} ${verb} kept any more: attach again, or say what should change`);
       const labels = {
         ...options.labels,
         ...(project === undefined ? {} : { 'deictic.project': clip(project, LABEL) }),
         ...labelsOf(source, target, kept),
-        ...attachedLabels(kept, dropped),
       };
       return asked(async () => {
-        const attachments = await upload(files);
+        const attached = await attach(found);
+        // Named by what's too big for the board as well: it's kept here, and the task says which it is.
         const text = clip(wordsOf(kept), 10_000);
-        return { done: await create({ channel, text, labels, ...(attachments === undefined ? {} : { attachments }) }) };
+        return { done: await create({ channel, text, ...attached, labels: { ...labels, ...attached.labels } }) };
       });
     },
     undo: (record) =>
@@ -915,10 +952,11 @@ function filesOf({ attachments, labels }: Message): Attached[] {
  * text. `deictic.screenshot.N` is the Nth PNG attached: its `.position` and `.size` where the element is in it (CSS
  * pixels from its top left), for one taken of the element, `.note.M` a note drawn on it. `deictic.recording.N.replay` is where the Nth recording
  * plays back; `deictic.note.M` a note drawn on the page; `deictic.comment.N` a note in the source, as `TODO src/App.tsx:11:
- * what it says`; `deictic.dropped.N` what wasn't kept any more;
+ * what it says`; `deictic.dropped.N` what wasn't kept any more; `deictic.large.N` what was too big for the board, as
+ * `recording <id> (6.2 MB)`, still kept under `.deictic/` by that ID;
  * `deictic.pointed` the path to what was pointed at inside the element. A note past a label is cut.
  */
-function attachedLabels(op: Attaching, dropped: Kind[]): Record<string, string> {
+function attachedLabels(op: Attaching, dropped: Kind[], large: string[]): Record<string, string> {
   const labels: Record<string, string> = {};
   // A board takes no control characters in a label: a note's lines go on one.
   const set = (key: string, value: string) => {
@@ -939,6 +977,7 @@ function attachedLabels(op: Attaching, dropped: Kind[]): Record<string, string> 
   // Not cut: half a URL leads nowhere.
   for (const [i, { replay }] of (op.recordings ?? []).entries()) if (replay.length <= LABEL) set(`recording.${i + 1}.replay`, replay);
   for (const [i, kind] of dropped.entries()) set(`dropped.${i + 1}`, kind);
+  for (const [i, file] of large.entries()) set(`large.${i + 1}`, file);
   if (op.pointed !== undefined) set('pointed', op.pointed.path);
   return labels;
 }
@@ -967,6 +1006,9 @@ const HTML = 100_000;
 
 /** What `react.json` holds at most, in characters: the page half cuts it to less. */
 const REACT = 250_000;
+
+/** A board's codes for a file bigger than it takes: past 4 MB where it has no direct uploads, or past what those take. */
+const TOO_BIG: ReadonlySet<unknown> = new Set(['no_direct_uploads', 'too_large']);
 
 /** A label's value: a board holds 256 characters. */
 const LABEL = 256;
@@ -1064,6 +1106,14 @@ function shown(op: Attaching): string | undefined {
     ...named(op.notes?.length, 'note'),
   ];
   return attached.length === 0 ? undefined : `See ${conjunction(attached)}`;
+}
+
+/** What a message's `deictic.large.N` labels say it went without, by kind: `a recording`. */
+function largeOf(labels: Record<string, string>): string | undefined {
+  const kinds = Object.entries(labels).flatMap(([key, value]) =>
+    /^deictic\.large\.\d+$/.test(key) ? [value.replace(/ \S+ \([^)]*\)$/, '')] : [],
+  );
+  return kinds.length === 0 ? undefined : listOf(kinds);
 }
 
 /** `a screenshot and 2 voice notes`, of `deictic.dropped.N`'s values. */
