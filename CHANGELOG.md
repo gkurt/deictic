@@ -1,3 +1,13 @@
+## deictic@0.17.4
+
+### Claimed tasks are listed again on the latest `@vercel/board`
+
+It answers who holds a task in another shape, which left the tasks unread once one was claimed. Older boards still work.
+
+### A recording or screenshot of any size goes with its task
+
+One too big for the board (4 MB on a local board) used to stop the task. It's now stored in `.deictic/attachments`, and the drawer and `deictic task` read it like any other file.
+
 ## deictic@0.17.3
 
 ### The dev server says how many tasks are open
