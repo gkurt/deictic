@@ -816,7 +816,7 @@ function openPanel({
   const slide = (to: HTMLElement) => {
     Object.assign(thumb.style, { left: `${to.offsetLeft}px`, width: `${to.offsetWidth}px` });
     // Laid out where it is before it may move: the first place is no slide from the head's corner.
-    void thumb.offsetWidth;
+    thumb.getBoundingClientRect();
     thumb.classList.add('moves');
   };
   close.classList.add('end');

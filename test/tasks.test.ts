@@ -575,3 +575,13 @@ test('says how many tasks are open as the dev server starts, where there are any
   await told();
   expect(ours()).toEqual(['deictic/tasks: 2 tasks open in #told, https://boards.test/told']);
 });
+
+test('reads who holds a task from an earlier board, which answers its actors as a plain list', async () => {
+  const actors = async (query?: Parameters<typeof team.actors>[0]) => (await team.actors(query)).actors;
+  const older: unknown = { ...team, actors };
+  const { post, target } = setup('older', { board: older as TasksOptions['board'] });
+  const { json } = await post<{ model: Model }>('apply', { plugin: 'tasks', target, op });
+  await team.as('codex').tasks.claim(json.model.tasks[0]!.id);
+  const read = await post<{ model: Model }>('read', { plugin: 'tasks', target });
+  expect(read.json.model.tasks[0]).toMatchObject({ by: 'codex' });
+});

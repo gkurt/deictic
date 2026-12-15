@@ -1054,15 +1054,19 @@ function labelsOf(source: Source | Refusal, target: Target, op: Op): Record<stri
   };
 }
 
+type Actor = Awaited<ReturnType<TaskBoard['actors']>>['actors'][number];
+
 /**
  * The actors these IDs name, by ID. An actor's ID isn't read for its name (each board writes them its own way), so
  * the board is asked who they are, and only when there's one to ask about.
  */
-async function actorsOf(team: TaskBoard, ids: string[]): Promise<Map<string, Awaited<ReturnType<TaskBoard['actors']>>[number]>> {
+async function actorsOf(team: TaskBoard, ids: string[]): Promise<Map<string, Actor>> {
   const asked = [...new Set(ids)];
   if (asked.length === 0) return new Map();
   // By ID, which a board from 0.54 answers without listing everyone; an older one lists them all, and the rest go unread.
-  return new Map((await team.actors({ id: asked })).map((actor) => [actor.id, actor]));
+  // A page of them since, where a board before answered the list itself.
+  const answer: { actors: Actor[] } | Actor[] = await team.actors({ id: asked });
+  return new Map((Array.isArray(answer) ? answer : answer.actors).map((actor) => [actor.id, actor]));
 }
 
 /**

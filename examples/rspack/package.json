@@ -11,11 +11,11 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@rspack/cli": "2.3.3",
-    "@rspack/core": "2.3.3",
-    "@rspack/dev-server": "^2.2.2",
-    "@rspack/plugin-react-refresh": "2.0.3",
-    "@types/react": "^19.3.0",
+    "@rspack/cli": "2.3.7",
+    "@rspack/core": "2.3.7",
+    "@rspack/dev-server": "^2.2.3",
+    "@rspack/plugin-react-refresh": "2.0.4",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "deictic": "workspace:*",
     "launch-editor": "^2.14.2",

@@ -286,7 +286,9 @@ test.skipIf(browser === undefined)('takes a Control-click in the overlay as one 
     root.appendChild(button);
     const seen = { clicks: [] as boolean[], menus: 0 };
     button.addEventListener('click', (e) => seen.clicks.push(e.ctrlKey));
-    document.addEventListener('contextmenu', (e) => void (e.defaultPrevented || seen.menus++));
+    document.addEventListener('contextmenu', (e) => {
+      if (!e.defaultPrevented) seen.menus++;
+    });
     (globalThis as { seen?: typeof seen }).seen = seen;
   });
   const seen = () => page.evaluate(() => (globalThis as { seen?: { clicks: boolean[]; menus: number } }).seen!);

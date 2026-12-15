@@ -70,7 +70,13 @@ describe('webpack and Rspack', () => {
     const p = project({ 'src/App.jsx': APP });
     const compiler = compilerFor(p.root, 'development');
     let closed = 0;
-    const closing = definePlugin({ name: 'closing', setup: ({ onClose }) => onClose(() => void closed++) });
+    const closing = definePlugin({
+      name: 'closing',
+      setup: ({ onClose }) =>
+        onClose(() => {
+          closed++;
+        }),
+    });
     new DeicticPlugin({ plugins: [pin, closing] }).apply(compiler);
     const [rule] = compiler.options.module.rules as Rule[];
     expect(rule!.enforce).toBe('pre');
@@ -329,7 +335,13 @@ describe('Vite', () => {
   test("runs what the plugins' setups left for the close as the dev server closes", async () => {
     const p = project({ 'src/App.tsx': APP });
     let closed = 0;
-    const closing = definePlugin({ name: 'closing', setup: ({ onClose }) => onClose(() => void closed++) });
+    const closing = definePlugin({
+      name: 'closing',
+      setup: ({ onClose }) =>
+        onClose(() => {
+          closed++;
+        }),
+    });
     const server = await createVite({
       root: p.root,
       configFile: false,
